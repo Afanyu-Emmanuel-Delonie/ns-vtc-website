@@ -25,6 +25,10 @@ const contactInfo = [
   ...CONTACT.phones.map((phone, i) => ({ label: phone, href: CONTACT.phoneHrefs[i] })),
   { label: CONTACT.email, href: CONTACT.emailHref },
   { label: CONTACT.address.full, href: "/#contact" },
+  {
+    label: "Get Directions",
+    href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT.address.full)}`,
+  },
 ];
 
 const socials = [
@@ -75,13 +79,13 @@ function FooterColumn({
 }) {
   return (
     <div>
-      <p className="font-heading text-sm font-bold text-ink">{title}</p>
+      <p className="font-heading text-sm font-bold text-white">{title}</p>
       <ul className="mt-4 flex flex-col gap-3">
         {links.map((link) => (
           <li key={link.href}>
             <Link
               href={link.href}
-              className="font-body text-sm text-muted transition-colors hover:text-navy"
+              className="font-body text-sm text-white/60 transition-colors hover:text-white"
             >
               {link.label}
             </Link>
@@ -99,22 +103,29 @@ export default function Footer() {
     setYear(new Date().getFullYear());
   }, []);
   return (
-    <footer className="bg-white px-[clamp(16px,5vw,64px)] pt-[clamp(40px,5vw,64px)]">
+    <footer className="bg-navy px-[clamp(16px,5vw,64px)] pt-[clamp(40px,5vw,64px)]">
       <div className="mx-auto max-w-(--container-site)">
 
         {/* CTA band */}
-        <div className="mb-12 flex flex-col items-center gap-6 rounded-[28px] bg-navy px-8 py-10 text-center sm:px-12 sm:py-12">
+        <div className="mb-12 flex flex-col items-center gap-6 rounded-[28px] bg-navy-dark px-8 py-10 text-center sm:px-12 sm:py-12">
           <div className="max-w-xl">
             <h2 className="font-heading text-[clamp(24px,3vw,36px)] font-extrabold leading-tight text-white">
-              Ready to Apply? Start Here.
+              Ready to Build Your Skills?
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-white/60">
               Fill in the registration form and our team will get back to you with your intake details and start date.
             </p>
           </div>
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-            <LinkButton href="/register" variant="primary">Apply Now</LinkButton>
-            <LinkButton href="/admissions" variant="secondaryOnDark">Learn More</LinkButton>
+            <LinkButton href="/register" variant="primary">Apply for Training</LinkButton>
+            <LinkButton
+              href={`https://wa.me/${CONTACT.whatsappNumber}?text=${encodeURIComponent("Hello NS-VTC, I'd like to know more about your training programmes.")}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="secondaryOnDark"
+            >
+              Chat on WhatsApp
+            </LinkButton>
           </div>
         </div>
 
@@ -122,14 +133,14 @@ export default function Footer() {
           <div>
             <Link href="/" className="inline-block">
               <Image
-                src="/assets/logos/logo-1.svg"
+                src="/assets/logos/logo-2.svg"
                 alt="NS-VTC"
                 width={180}
                 height={60}
                 className="h-12 w-auto"
               />
             </Link>
-            <p className="mt-4 max-w-xs font-body text-sm leading-[1.6] text-muted">
+            <p className="mt-4 max-w-xs font-body text-sm leading-[1.6] text-white/60">
               {SITE_FULL_NAME} (NS-VTC) is committed to empowering
               individuals through practical vocational education, technical
               skills development and workplace safety training.
@@ -140,7 +151,7 @@ export default function Footer() {
                   key={social.label}
                   href={social.href}
                   aria-label={social.label}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border text-ink transition-colors hover:bg-surface hover:text-navy"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-white/60 transition-colors hover:bg-white/10 hover:text-white"
                 >
                   {social.icon}
                 </a>
@@ -151,13 +162,13 @@ export default function Footer() {
           <FooterColumn title="Quick Links" links={quickLinks} />
           <FooterColumn title="Programs" links={programLinks} />
           <div>
-            <p className="font-heading text-sm font-bold text-ink">Contact Us</p>
+            <p className="font-heading text-sm font-bold text-white">Contact Us</p>
             <ul className="mt-4 flex flex-col gap-3">
               {contactInfo.map((item) => (
                 <li key={item.label}>
                   <a
                     href={item.href}
-                    className="font-body text-sm leading-snug text-muted transition-colors hover:text-navy"
+                    className="font-body text-sm leading-snug text-white/60 transition-colors hover:text-white"
                   >
                     {item.label}
                   </a>
@@ -167,9 +178,12 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="flex flex-col items-center justify-between gap-4 border-t border-border py-6 sm:flex-row">
-          <p className="font-body text-xs text-muted">
+        <div className="flex flex-col items-center justify-between gap-2 border-t border-white/10 py-6 text-center sm:flex-row sm:text-left">
+          <p className="font-body text-xs text-white/40">
             &copy; {year} {SITE_FULL_NAME}. All rights reserved.
+          </p>
+          <p className="font-body text-xs text-white/40">
+            Registered with the Rwanda TVET Board &middot; Reg. No. 0558/RTB/2026
           </p>
         </div>
       </div>
