@@ -5,6 +5,9 @@ import CredibilityStrip from "../components/CredibilityStrip";
 import ChooseYourPath from "../components/ChooseYourPath";
 import WhatWeTrain from "../components/WhatWeTrain";
 import WhyChooseUs from "../components/WhyChooseUs";
+import TrainingToWork from "../components/TrainingToWork";
+import ForCompanies from "../components/ForCompanies";
+import GraduateStories from "../components/GraduateStories";
 import Contact from "../components/Contact";
 import FAQ from "../components/FAQ";
 import Reveal from "../components/Reveal";
@@ -43,6 +46,9 @@ export default function Home() {
       <ChooseYourPath />
       <WhatWeTrain />
       <WhyChooseUs />
+      <TrainingToWork />
+      <ForCompanies />
+      <GraduateStories />
       <Contact />
       <FAQ />
 

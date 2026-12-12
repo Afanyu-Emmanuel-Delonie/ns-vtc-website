@@ -4,11 +4,29 @@ import RevealItem from "./RevealItem";
 import { LinkButton } from "./Button";
 
 const steps = [
-  { number: "01", label: "Train" },
-  { number: "02", label: "Get Certified" },
-  { number: "03", label: "Register Your CV" },
-  { number: "04", label: "Meet Employers" },
+  {
+    number: "01",
+    label: "Train",
+    description: "Hands-on technical and vocational training in our certified programmes.",
+  },
+  {
+    number: "02",
+    label: "Get Certified",
+    description: "Graduate with a recognised certificate proving your skill level.",
+  },
+  {
+    number: "03",
+    label: "Register Your CV",
+    description: "Add your CV to our employer-facing graduate database.",
+  },
+  {
+    number: "04",
+    label: "Meet Employers",
+    description: "Connect directly with contractors and employers who are hiring.",
+  },
 ];
+
+const colStarts = ["sm:col-start-1", "sm:col-start-2", "sm:col-start-3", "sm:col-start-4"];
 
 export default function TrainingToWork() {
   return (
@@ -16,36 +34,46 @@ export default function TrainingToWork() {
       <div className="mx-auto max-w-(--container-site)">
         <Reveal className="mx-auto max-w-2xl text-center">
           <h2 className="font-heading text-[clamp(28px,3.4vw,40px)] font-extrabold leading-[1.15] text-ink">
-            Training That Connects to Real Work
+            From Training to Work
           </h2>
           <p className="mt-3 font-body text-sm leading-relaxed text-muted sm:text-base">
-            NS-VTC links graduates with contractors, employers and internship
-            hosts, and helps them prepare CVs and apply for opportunities.
+            We connect graduates with contractors, employers and internship
+            hosts, and help them apply with a strong CV.
           </p>
         </Reveal>
 
-        <RevealGroup className="mx-auto mt-10 grid max-w-3xl grid-cols-2 gap-4 sm:grid-cols-4">
-          {steps.map((step) => (
-            <RevealItem
-              key={step.number}
-              className="flex flex-col items-center gap-2 rounded-card bg-surface px-4 py-6 text-center"
-            >
-              <span className="font-heading text-2xl font-extrabold text-navy/20">
-                {step.number}
-              </span>
-              <span className="font-body text-sm font-semibold text-ink">
-                {step.label}
-              </span>
-            </RevealItem>
-          ))}
+        <RevealGroup className="mx-auto mt-14 grid max-w-4xl grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4 sm:grid-rows-[auto_2px_auto] sm:gap-y-0">
+          {steps.map((step, i) => {
+            const isTop = i % 2 === 0;
+            return (
+              <RevealItem
+                key={step.number}
+                className={`flex flex-col gap-2 ${colStarts[i]} ${
+                  isTop ? "sm:row-start-1 sm:self-end sm:pb-8" : "sm:row-start-3 sm:self-start sm:pt-8"
+                }`}
+              >
+                <h3 className="font-heading text-lg font-extrabold text-ink">{step.label}</h3>
+                <p className="font-body text-sm leading-relaxed text-muted">{step.description}</p>
+              </RevealItem>
+            );
+          })}
+
+          <div className="col-span-2 row-start-2 hidden sm:col-span-4 sm:block">
+            <div className="relative h-0.5 w-full bg-navy/15">
+              {steps.map((step, i) => (
+                <span
+                  key={step.number}
+                  className="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 bg-orange"
+                  style={{ left: `${(i + 0.5) * 25}%` }}
+                />
+              ))}
+            </div>
+          </div>
         </RevealGroup>
 
-        <Reveal delay={0.1} className="mt-10 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+        <Reveal delay={0.1} className="mt-14 flex justify-center">
           <LinkButton href="/#contact" variant="accent">
-            Career Development &amp; Job Placement
-          </LinkButton>
-          <LinkButton href="/#contact" variant="secondary">
-            Hire Our Graduates
+            Register Your CV
           </LinkButton>
         </Reveal>
       </div>
