@@ -2,9 +2,9 @@
 
 @theme {
   /* Brand */
-  --color-navy: #010B3B;
-  --color-navy-dark: #010830;
-  --color-navy-deeper: #010626;
+  --color-navy: #0B2A4A;
+  --color-navy-dark: #082036;
+  --color-navy-deeper: #061827;
   --color-orange: #F99B01;
 
   /* Text */
@@ -15,7 +15,7 @@
 
   /* Surfaces and lines */
   --color-white: #ffffff;
-  --color-surface: #f3f5f7;
+  --color-surface: #F4F6F8;
   --color-border: #dce2e8;
   --color-input: #7b8794;
   --color-footer-line: #1e2d3d;

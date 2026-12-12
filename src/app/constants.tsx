@@ -4,7 +4,7 @@
 
 export const SITE_NAME = "NS-VTC";
 export const SITE_FULL_NAME = "Newton Safety and Vocational Training Center";
-export const SITE_TAGLINE = "Build Your Skills. Secure Your Future.";
+export const SITE_TAGLINE = "Build Skills. Create Opportunities. Build the Future.";
 
 export const CONTACT = {
   phones: ["+250 788 986 489", "+250 799 528 247", "+250 799 524 906"],

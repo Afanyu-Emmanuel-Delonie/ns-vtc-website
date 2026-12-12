@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Hero from "../components/Hero";
-import TrainingAreas from "../components/TrainingAreas";
+import CredibilityStrip from "../components/CredibilityStrip";
+import ChooseYourPath from "../components/ChooseYourPath";
 import FeaturedCourses from "../components/FeaturedCourses";
 import WhyChooseUs from "../components/WhyChooseUs";
 import Contact from "../components/Contact";
@@ -38,7 +39,8 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
       <Hero />
-      <TrainingAreas />
+      <CredibilityStrip />
+      <ChooseYourPath />
       <WhyChooseUs />
       <FeaturedCourses />
       <Contact />
