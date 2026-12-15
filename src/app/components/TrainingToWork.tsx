@@ -42,7 +42,22 @@ export default function TrainingToWork() {
           </p>
         </Reveal>
 
-        <RevealGroup className="mx-auto mt-14 grid max-w-4xl grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4 sm:grid-rows-[auto_2px_auto] sm:gap-y-0">
+        <RevealGroup className="mx-auto mt-14 flex max-w-4xl flex-col sm:hidden">
+          {steps.map((step, i) => (
+            <RevealItem key={step.number} className="flex gap-4">
+              <div className="flex flex-col items-center">
+                <span className="h-2.5 w-2.5 flex-none bg-orange" />
+                {i < steps.length - 1 && <span className="mt-1 w-0.5 flex-1 bg-navy/15" />}
+              </div>
+              <div className="flex flex-col gap-2 pb-8">
+                <h3 className="font-heading text-lg font-extrabold text-ink">{step.label}</h3>
+                <p className="font-body text-sm leading-relaxed text-muted">{step.description}</p>
+              </div>
+            </RevealItem>
+          ))}
+        </RevealGroup>
+
+        <RevealGroup className="mx-auto mt-14 hidden max-w-4xl sm:grid sm:grid-cols-4 sm:grid-rows-[auto_2px_auto] sm:gap-y-0">
           {steps.map((step, i) => {
             const isTop = i % 2 === 0;
             return (
@@ -58,7 +73,7 @@ export default function TrainingToWork() {
             );
           })}
 
-          <div className="col-span-2 row-start-2 hidden sm:col-span-4 sm:block">
+          <div className="col-span-4 row-start-2">
             <div className="relative h-0.5 w-full bg-navy/15">
               {steps.map((step, i) => (
                 <span
