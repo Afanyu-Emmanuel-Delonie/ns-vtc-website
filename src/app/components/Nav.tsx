@@ -6,30 +6,104 @@ import { usePathname } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import { LinkButton } from "./Button";
 
-const trainingAreas = [
+type NavLink = { href: string; label: string };
+type NavGroup = { label: string; href: string; items: NavLink[] };
+type NavImage = { src: string; alt: string; caption: string };
+
+type NavItem = {
+  href: string;
+  label: string;
+  groups?: NavGroup[];
+  image?: NavImage;
+};
+
+const programmeGroups: NavGroup[] = [
   {
-    href: "/programs/tvet",
-    label: "TVET Training",
-    subItems: [
+    label: "Recap Short Courses",
+    href: "/programs#recap-short-courses",
+    items: [
       { href: "/programs/scaffolding", label: "Scaffolding" },
       { href: "/programs/steel-fixing", label: "Steel Fixing" },
-      { href: "/programs/tailoring", label: "Tailoring" },
-      { href: "/programs/welding", label: "Welding" },
-      { href: "/programs/carpentry", label: "Carpentry" },
       { href: "/programs/painting", label: "Painting" },
-      { href: "/programs/masonry", label: "Masonry" },
     ],
   },
-  { href: "/programs/hse", label: "HSE Training", subItems: [] },
-  { href: "/corporate-training", label: "Corporate Training", subItems: [] },
+  {
+    label: "VTC Trades",
+    href: "/programs#vtc-trades",
+    items: [
+      { href: "/programs/tailoring", label: "Tailoring" },
+      { href: "/programs/masonry", label: "Masonry" },
+      { href: "/programs/welding", label: "Welding" },
+      { href: "/programs/carpentry", label: "Carpentry" },
+      { href: "/programs/hse", label: "HSE" },
+    ],
+  },
+  {
+    label: "Corporate Training",
+    href: "/corporate-training",
+    items: [
+      { href: "/corporate-training#customized", label: "Customized Company Training" },
+      { href: "/corporate-training#skills-development", label: "Employee Skills Development" },
+      { href: "/corporate-training#safety-awareness", label: "Workplace Safety Awareness" },
+      { href: "/corporate-training#technical-skills", label: "Technical Skills Improvement" },
+    ],
+  },
+  {
+    label: "Admissions",
+    href: "/admissions",
+    items: [
+      { href: "/admissions#requirements", label: "Requirements" },
+      { href: "/admissions#intakes", label: "Upcoming Intakes" },
+      { href: "/admissions#accommodation", label: "Accommodation" },
+      { href: "/admissions#faq", label: "FAQ" },
+      { href: "/register", label: "Apply Online" },
+    ],
+  },
 ];
 
-const links = [
+const careersEmployerGroups: NavGroup[] = [
+  {
+    label: "For Trainees",
+    href: "/careers",
+    items: [
+      { href: "/careers#placement", label: "Job Placement Support" },
+      { href: "/careers#register", label: "Register Your CV" },
+      { href: "/careers#openings", label: "Job & Internship Openings" },
+      { href: "/careers#stories", label: "Graduate Stories" },
+    ],
+  },
+  {
+    label: "For Employers",
+    href: "/corporate-training",
+    items: [
+      { href: "/corporate-training#training", label: "Corporate Training" },
+      { href: "/corporate-training#hire", label: "Hire Our Graduates" },
+      { href: "/corporate-training#partner", label: "Partner With Us" },
+      { href: "/corporate-training#request", label: "Request a Quote" },
+    ],
+  },
+];
+
+const links: NavItem[] = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About Us" },
-  { href: "/programs", label: "Programs", dropdown: true },
-  { href: "/careers", label: "Careers" },
-  { href: "/#contact", label: "Contact" },
+  {
+    href: "/programs",
+    label: "Programmes",
+    groups: programmeGroups,
+  },
+  {
+    href: "/careers",
+    label: "Careers & Employers",
+    groups: careersEmployerGroups,
+    image: {
+      src: "/assets/about1.png",
+      alt: "NS-VTC trainees and trainer in full PPE on a construction site",
+      caption: "Skilled, safety-trained graduates ready for site",
+    },
+  },
+  { href: "/blog", label: "Blog" },
+  { href: "/contact", label: "Contact" },
 ];
 
 const darkHeroRoutes = ["/", "/about", "/admissions"];
@@ -47,10 +121,8 @@ export default function Nav() {
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [hoveredArea, setHoveredArea] = useState<string | null>(null);
-  const [mobileProgramsOpen, setMobileProgramsOpen] = useState(false);
-  const [mobileTvetOpen, setMobileTvetOpen] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const [openMobileDropdown, setOpenMobileDropdown] = useState<string | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -63,7 +135,7 @@ export default function Nav() {
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setDropdownOpen(false);
+        setOpenDropdown(null);
       }
     };
     document.addEventListener("mousedown", handler);
@@ -101,67 +173,57 @@ export default function Nav() {
 
         <nav className="hidden items-center gap-8 md:flex" aria-label="Primary">
           {links.map((link) =>
-            link.dropdown ? (
-              <div key={link.href} ref={dropdownRef} className="relative">
+            link.groups ? (
+              <div key={link.href} ref={openDropdown === link.label ? dropdownRef : undefined}>
                 <button
-                  onClick={() => setDropdownOpen((v) => !v)}
+                  onClick={() => setOpenDropdown((v) => (v === link.label ? null : link.label))}
                   className={`flex items-center gap-1 ${linkClass(link.href)}`}
                 >
                   {link.label}
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`transition-transform duration-200 ${dropdownOpen ? "rotate-180" : ""}`}>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`transition-transform duration-200 ${openDropdown === link.label ? "rotate-180" : ""}`}>
                     <path d="m6 9 6 6 6-6" />
                   </svg>
                 </button>
 
-                {dropdownOpen && (
-                  <div className="absolute left-1/2 top-full mt-3 flex -translate-x-1/2 rounded-xl border border-border bg-white shadow-lg overflow-hidden">
-                    {/* Training Areas column */}
-                    <div className="w-52 p-3">
-                      <p className="px-2 font-body text-[11px] font-bold uppercase tracking-widest text-muted mb-1">
-                        Training Areas
-                      </p>
-                      {trainingAreas.map((area) => (
-                        <Link
-                          key={area.href}
-                          href={area.href}
-                          onClick={() => setDropdownOpen(false)}
-                          onMouseEnter={() => setHoveredArea(area.label)}
-                          className={`flex items-center justify-between rounded-control px-2 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface hover:text-navy ${
-                            hoveredArea === area.label ? "bg-surface text-navy" : ""
-                          }`}
-                        >
-                          {area.label}
-                          {area.subItems.length > 0 && (
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                              <path d="m9 18 6-6-6-6" />
-                            </svg>
-                          )}
-                        </Link>
-                      ))}
+                {openDropdown === link.label && (
+                  <div className="fixed left-1/2 top-24 z-40 flex w-[80vw] max-w-6xl -translate-x-1/2 overflow-hidden rounded-2xl border border-border bg-white shadow-2xl">
+                    <div className="min-w-0 flex-initial px-10 py-10">
+                      <div className="flex flex-wrap gap-x-12 gap-y-6">
+                        {link.groups.map((group) => (
+                          <div key={group.label} className="w-48">
+                            <Link
+                              href={group.href}
+                              onClick={() => setOpenDropdown(null)}
+                              className="mb-3 block font-body text-[11px] font-bold uppercase tracking-widest text-muted transition-colors hover:text-navy"
+                            >
+                              {group.label}
+                            </Link>
+                            <div className="flex flex-col gap-1">
+                              {group.items.map((item) => (
+                                <Link
+                                  key={item.href}
+                                  href={item.href}
+                                  onClick={() => setOpenDropdown(null)}
+                                  className="rounded-control px-2 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface hover:text-navy"
+                                >
+                                  {item.label}
+                                </Link>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
                     </div>
 
-                    {/* Sub-items panel */}
-                    {(() => {
-                      const active = trainingAreas.find((a) => a.label === hoveredArea);
-                      if (!active || active.subItems.length === 0) return null;
-                      return (
-                        <div className="w-48 border-l border-border bg-surface/40 p-3">
-                          <p className="px-2 font-body text-[11px] font-bold uppercase tracking-widest text-muted mb-1">
-                            {active.label}
-                          </p>
-                          {active.subItems.map((sub) => (
-                            <Link
-                              key={sub.href}
-                              href={sub.href}
-                              onClick={() => setDropdownOpen(false)}
-                              className="block rounded-control px-2 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface hover:text-navy"
-                            >
-                              {sub.label}
-                            </Link>
-                          ))}
-                        </div>
-                      );
-                    })()}
+                    {link.image && (
+                      <div className="relative hidden min-w-[12rem] flex-1 overflow-hidden lg:block">
+                        <Image src={link.image.src} alt={link.image.alt} fill sizes="22rem" className="object-cover" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-navy-dark/85 via-navy-dark/10 to-transparent" />
+                        <p className="absolute inset-x-6 bottom-6 font-heading text-base font-bold leading-snug text-white">
+                          {link.image.caption}
+                        </p>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -196,66 +258,33 @@ export default function Nav() {
       </div>
 
       {mobileOpen && (
-        <div id="mobile-nav" className="border-t border-border bg-white px-4 py-4 md:hidden">
+        <div id="mobile-nav" className="max-h-[calc(100vh-5rem)] overflow-y-auto border-t border-border bg-white px-4 py-4 md:hidden">
           <nav className="flex flex-col" aria-label="Primary">
             {links.map((link) =>
-              link.dropdown ? (
+              link.groups ? (
                 <div key={link.href}>
-                  {/* Programs accordion toggle */}
                   <button
                     type="button"
-                    onClick={() => setMobileProgramsOpen((v) => !v)}
+                    onClick={() => setOpenMobileDropdown((v) => (v === link.label ? null : link.label))}
                     className="flex w-full items-center justify-between rounded-control px-2 py-3 font-body text-base font-medium text-ink transition-colors hover:bg-surface"
                   >
                     {link.label}
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`transition-transform duration-200 ${mobileProgramsOpen ? "rotate-180" : ""}`}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`transition-transform duration-200 ${openMobileDropdown === link.label ? "rotate-180" : ""}`}>
                       <path d="m6 9 6 6 6-6" />
                     </svg>
                   </button>
 
-                  {mobileProgramsOpen && (
+                  {openMobileDropdown === link.label && (
                     <div className="ml-4 flex flex-col border-l border-border pl-3">
-                      {trainingAreas.map((area) => (
-                        <div key={area.href}>
-                          {area.subItems.length > 0 ? (
-                            /* TVET — nested accordion */
-                            <>
-                              <button
-                                type="button"
-                                onClick={() => setMobileTvetOpen((v) => !v)}
-                                className="flex w-full items-center justify-between py-2.5 font-body text-sm font-semibold text-ink transition-colors hover:text-navy"
-                              >
-                                {area.label}
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`transition-transform duration-200 ${mobileTvetOpen ? "rotate-180" : ""}`}>
-                                  <path d="m6 9 6 6 6-6" />
-                                </svg>
-                              </button>
-                              {mobileTvetOpen && (
-                                <div className="ml-3 flex flex-col border-l border-border pl-3">
-                                  {area.subItems.map((sub) => (
-                                    <Link
-                                      key={sub.href}
-                                      href={sub.href}
-                                      onClick={() => setMobileOpen(false)}
-                                      className="block py-2 text-sm font-medium text-muted transition-colors hover:text-navy"
-                                    >
-                                      {sub.label}
-                                    </Link>
-                                  ))}
-                                </div>
-                              )}
-                            </>
-                          ) : (
-                            /* HSE & Corporate — plain links */
-                            <Link
-                              href={area.href}
-                              onClick={() => setMobileOpen(false)}
-                              className="block py-2.5 font-body text-sm font-semibold text-ink transition-colors hover:text-navy"
-                            >
-                              {area.label}
-                            </Link>
-                          )}
-                        </div>
+                      {link.groups.map((group) => (
+                        <Link
+                          key={group.label}
+                          href={group.href}
+                          onClick={() => setMobileOpen(false)}
+                          className="block py-2 text-sm font-medium text-muted transition-colors hover:text-navy"
+                        >
+                          {group.label}
+                        </Link>
                       ))}
                     </div>
                   )}
