@@ -72,6 +72,7 @@ export const SOCIAL_LINKS = {
 export type Course = {
   slug: string;
   title: string;
+  group: "recap" | "trades";
   duration: string | null;
   registerLabel: string;
   tagline: string;
@@ -84,6 +85,7 @@ export const tvetCourses: Course[] = [
   {
     slug: "scaffolding",
     title: "Scaffolding",
+    group: "recap",
     duration: null,
     registerLabel: "Scaffolding",
     tagline: "Learn to safely erect, dismantle and inspect scaffolding structures used on construction sites, with a strong focus on working at heights and fall prevention.",
@@ -102,6 +104,7 @@ export const tvetCourses: Course[] = [
   {
     slug: "steel-fixing",
     title: "Steel Fixing",
+    group: "recap",
     duration: null,
     registerLabel: "Steel Fixing",
     tagline: "Master the cutting, bending, placing and tying of reinforcement steel to prepare structural frameworks for concrete construction projects.",
@@ -120,6 +123,7 @@ export const tvetCourses: Course[] = [
   {
     slug: "tailoring",
     title: "Tailoring",
+    group: "trades",
     duration: "6 Months",
     registerLabel: "Tailoring (6 Months)",
     tagline: "Develop garment-making skills from taking measurements and pattern cutting through to operating sewing machines and producing finished clothing.",
@@ -140,6 +144,7 @@ export const tvetCourses: Course[] = [
   {
     slug: "welding",
     title: "Welding",
+    group: "trades",
     duration: "6 Months",
     registerLabel: "Welding (6 Months)",
     tagline: "Gain hands-on experience in metal fabrication, welding joints, cutting and workshop safety, building the skills needed for a career in metalwork.",
@@ -160,6 +165,7 @@ export const tvetCourses: Course[] = [
   {
     slug: "carpentry",
     title: "Carpentry",
+    group: "trades",
     duration: null,
     registerLabel: "Carpentry",
     tagline: "Learn woodworking fundamentals including measuring, cutting, joining and finishing, covering furniture construction, door fitting and workshop safety.",
@@ -180,6 +186,7 @@ export const tvetCourses: Course[] = [
   {
     slug: "painting",
     title: "Painting",
+    group: "recap",
     duration: null,
     registerLabel: "Painting",
     tagline: "Build professional painting skills covering surface preparation, paint mixing, interior and exterior application, and decorative finishing techniques.",
@@ -200,6 +207,7 @@ export const tvetCourses: Course[] = [
   {
     slug: "masonry",
     title: "Masonry",
+    group: "trades",
     duration: "3 Months",
     registerLabel: "Masonry (3 Months)",
     tagline: "Learn bricklaying, block laying, mortar mixing, plastering and site preparation, practical skills for a career in building and construction.",
