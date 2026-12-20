@@ -121,36 +121,37 @@ export default function AdmissionSections({ applyHref = "/register", applyLabel 
       {/* Entry Requirements */}
       <section className="bg-white px-[clamp(16px,5vw,64px)] py-[clamp(48px,6vw,80px)]">
         <div className="mx-auto max-w-(--container-site)">
-          <Reveal className="mx-auto max-w-2xl text-center">
-            <h2 className="mt-2 font-heading text-2xl font-extrabold text-ink sm:text-3xl">Entry Requirements</h2>
-            <p className="mt-4 text-sm leading-relaxed text-muted">NS-VTC is open to anyone ready to learn. Here is what to expect before you join.</p>
-          </Reveal>
+          <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+            <div className="lg:sticky lg:top-28 lg:self-start">
+              <Reveal>
+                <span className="text-xs font-bold uppercase tracking-widest text-orange">Before You Apply</span>
+                <h2 className="mt-2 font-heading text-[clamp(28px,3.4vw,40px)] font-extrabold leading-[1.15] text-ink">
+                  Entry Requirements
+                </h2>
+                <p className="mt-4 font-body text-[15px] leading-[1.6] text-muted">
+                  NS-VTC is open to anyone ready to learn. Here is what to expect before you join.
+                </p>
+              </Reveal>
+            </div>
 
-          <RevealGroup className="mt-10 flex flex-wrap justify-center gap-3">
-            {requirements.map((req) => (
-              <RevealItem key={req.label} className="w-full sm:w-[calc(50%-6px)] lg:w-[calc(33.333%-8px)]">
-                <div className="group relative flex h-full flex-col gap-3 overflow-hidden rounded-card bg-surface p-5 transition-all duration-200 hover:-translate-y-1 hover:bg-navy hover:shadow-md">
-                  <div className="pointer-events-none absolute -right-2 -top-2 grid grid-cols-5 gap-1 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                    {Array.from({ length: 25 }, (_, i) => {
-                      const r = Math.floor(i / 5), c = i % 5;
-                      return <span key={i} className="h-2.5 w-2.5 rounded-xs bg-white" style={{ opacity: Math.max(0, 1 - (r + (4 - c)) * 0.16) }} />;
-                    })}
-                  </div>
-                  <span className="relative inline-flex h-9 w-9 items-center justify-center rounded-full bg-navy/10 text-navy transition-colors group-hover:bg-white/10 group-hover:text-white">
+            <RevealGroup className="divide-y divide-border">
+              {requirements.map((req) => (
+                <RevealItem key={req.label} className="flex items-start gap-4 py-4 first:pt-0">
+                  <span className="mt-0.5 inline-flex h-9 w-9 flex-none items-center justify-center rounded-full bg-navy/10 text-navy">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       {req.icon}
                     </svg>
                   </span>
-                  <div className="relative">
-                    <p className="font-heading text-sm font-bold text-ink transition-colors group-hover:text-white">{req.label}</p>
-                    <p className="mt-1 text-xs leading-relaxed text-muted transition-colors group-hover:text-white/70">{req.value}</p>
+                  <div className="pt-1">
+                    <p className="font-heading text-[15px] font-bold text-ink">{req.label}</p>
+                    <p className="mt-1 font-body text-xs leading-relaxed text-muted">{req.value}</p>
                   </div>
-                </div>
-              </RevealItem>
-            ))}
-          </RevealGroup>
+                </RevealItem>
+              ))}
+            </RevealGroup>
+          </div>
 
-          <div className="mt-6 grid gap-6 sm:grid-cols-2">
+          <div className="mt-12 grid gap-6 sm:grid-cols-2">
             <Reveal>
               <div className="relative flex h-full flex-col gap-4 overflow-hidden rounded-3xl bg-navy p-8">
                 <svg viewBox="0 0 256 256" aria-hidden="true" className="pointer-events-none absolute -bottom-6 -right-6 w-40 fill-white opacity-[0.06]">
@@ -171,7 +172,11 @@ export default function AdmissionSections({ applyHref = "/register", applyLabel 
             </Reveal>
 
             <Reveal delay={0.1}>
-              <div className="relative flex h-full flex-col gap-4 overflow-hidden rounded-3xl bg-white p-8">
+              <div className="relative flex h-full flex-col gap-4 overflow-hidden rounded-3xl border border-border bg-white p-8">
+                <svg viewBox="0 0 24 24" aria-hidden="true" className="pointer-events-none absolute -bottom-8 -right-8 w-32 fill-navy opacity-[0.05]">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                  <circle cx="12" cy="10" r="3" fill="white" />
+                </svg>
                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-navy/10 text-navy">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />

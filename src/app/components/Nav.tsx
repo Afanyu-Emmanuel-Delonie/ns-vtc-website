@@ -20,22 +20,22 @@ type NavItem = {
 const programmeGroups: NavGroup[] = [
   {
     label: "Recap Short Courses",
-    href: "/programs#recap-short-courses",
+    href: "/programs/short-courses",
     items: [
-      { href: "/programs/scaffolding", label: "Scaffolding" },
-      { href: "/programs/steel-fixing", label: "Steel Fixing" },
-      { href: "/programs/painting", label: "Painting" },
+      { href: "/programs/short-courses#scaffolding", label: "Scaffolding" },
+      { href: "/programs/short-courses#steel-fixing", label: "Steel Fixing" },
+      { href: "/programs/short-courses#painting", label: "Painting" },
     ],
   },
   {
     label: "VTC Trades",
-    href: "/programs#vtc-trades",
+    href: "/programs/tvet",
     items: [
-      { href: "/programs/tailoring", label: "Tailoring" },
-      { href: "/programs/masonry", label: "Masonry" },
-      { href: "/programs/welding", label: "Welding" },
-      { href: "/programs/carpentry", label: "Carpentry" },
-      { href: "/programs/hse", label: "HSE" },
+      { href: "/programs/tvet#tailoring", label: "Tailoring" },
+      { href: "/programs/tvet#masonry", label: "Masonry" },
+      { href: "/programs/tvet#welding", label: "Welding" },
+      { href: "/programs/tvet#carpentry", label: "Carpentry" },
+      { href: "/programs/tvet#hse", label: "HSE" },
     ],
   },
   {
@@ -201,7 +201,7 @@ export default function Nav() {
                             <div className="flex flex-col gap-1">
                               {group.items.map((item) => (
                                 <Link
-                                  key={item.href}
+                                  key={item.label}
                                   href={item.href}
                                   onClick={() => setOpenDropdown(null)}
                                   className="rounded-control px-2 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface hover:text-navy"

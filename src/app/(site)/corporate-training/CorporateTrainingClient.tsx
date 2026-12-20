@@ -26,12 +26,13 @@ const whoCanBenefit = [
 ];
 
 const process = [
-  { step: "01", title: "Training Needs Assessment", description: "We work with your organisation to understand your workforce's current skill gaps and safety challenges." },
-  { step: "02", title: "Training Planning", description: "A tailored training plan is developed based on your organisation's specific needs, schedule and objectives." },
-  { step: "03", title: "Training Delivery", description: "Practical, engaging training sessions delivered by experienced instructors at your site or our campus." },
-  { step: "04", title: "Evaluation and Feedback", description: "We assess training outcomes and gather feedback to measure effectiveness and identify improvements." },
-  { step: "05", title: "Follow-Up", description: "Post-training support to ensure knowledge is retained and applied in the workplace." },
+  { number: "01", label: "Needs Assessment", description: "We work with your organisation to understand your workforce's current skill gaps and safety challenges." },
+  { number: "02", label: "Tailored Planning", description: "A training plan is developed around your organisation's specific needs, schedule and objectives." },
+  { number: "03", label: "Training Delivery", description: "Practical, engaging sessions delivered by experienced instructors at your site or our campus." },
+  { number: "04", label: "Evaluation & Follow-Up", description: "We measure outcomes, gather feedback and support you after training to ensure it sticks." },
 ];
+
+const colStarts = ["sm:col-start-1", "sm:col-start-2", "sm:col-start-3", "sm:col-start-4"];
 
 const row = {
   hidden: { opacity: 0, y: 28 },
@@ -49,6 +50,7 @@ export default function CorporateTrainingClient() {
           { href: "/#contact", label: "Request Training", variant: "accent" },
           { href: "/programs", label: "View All Programs", variant: "secondaryOnDark" },
         ]}
+        rings
       />
 
       {/* Training Areas */}
@@ -61,17 +63,22 @@ export default function CorporateTrainingClient() {
               We recognise that a skilled workforce is essential for productivity, efficiency and safety. Our training is tailored to your organisation&rsquo;s needs.
             </p>
           </Reveal>
-          <RevealGroup className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 justify-items-center">
-            {corporateAreas.map((area) => (
+          <RevealGroup className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {corporateAreas.map((area, i) => (
               <RevealItem key={area.title}>
-                <div className="group relative flex h-full flex-col gap-3 overflow-hidden rounded-card bg-surface p-6 transition-all duration-200 hover:-translate-y-1 hover:bg-navy hover:shadow-md">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-navy shadow-sm transition-colors group-hover:bg-white/10 group-hover:text-white">
+                <div className="group relative flex h-full flex-col gap-4 overflow-hidden rounded-card border border-border p-6 transition-all duration-200 hover:-translate-y-1 hover:border-navy/30 hover:shadow-md">
+                  <span className="absolute right-5 top-5 font-heading text-3xl font-extrabold text-navy/5 transition-colors group-hover:text-navy/10" aria-hidden="true">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span className="relative inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-navy/10 text-navy">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       {area.icon}
                     </svg>
                   </span>
-                  <p className="font-heading text-sm font-bold text-ink transition-colors group-hover:text-white">{area.title}</p>
-                  <p className="font-body text-xs leading-relaxed text-muted transition-colors group-hover:text-white/70">{area.description}</p>
+                  <div className="relative">
+                    <p className="font-heading text-sm font-bold text-ink">{area.title}</p>
+                    <p className="mt-2 font-body text-xs leading-relaxed text-muted">{area.description}</p>
+                  </div>
                 </div>
               </RevealItem>
             ))}
@@ -143,24 +150,61 @@ export default function CorporateTrainingClient() {
         </div>
       </section>
 
-      {/* Our Process */}
-      <section className="px-[clamp(16px,5vw,64px)] py-[clamp(48px,6vw,80px)]">
+      {/* How it works */}
+      <section className="border-t border-border px-[clamp(16px,5vw,64px)] py-[clamp(48px,6vw,80px)]">
         <div className="mx-auto max-w-(--container-site)">
           <Reveal className="mx-auto max-w-2xl text-center">
-            <h2 className="mt-2 font-heading text-2xl font-extrabold text-ink sm:text-3xl">How It Works</h2>
+            <span className="text-xs font-bold uppercase tracking-widest text-orange">How It Works</span>
+            <h2 className="mt-2 font-heading text-2xl font-extrabold text-ink sm:text-3xl">From Enquiry to Evaluation</h2>
           </Reveal>
-          <RevealGroup className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {process.map((item) => (
-              <RevealItem key={item.step}>
-                <div className="group relative flex h-full flex-col gap-3 overflow-hidden rounded-card bg-surface p-6 transition-all duration-200 hover:-translate-y-1 hover:bg-navy hover:shadow-md">
-                  <span className="font-heading text-3xl font-extrabold text-navy/10 transition-colors group-hover:text-white/10">{item.step}</span>
-                  <p className="font-heading text-sm font-bold text-ink transition-colors group-hover:text-white">{item.title}</p>
-                  <p className="font-body text-xs leading-relaxed text-muted transition-colors group-hover:text-white/70">{item.description}</p>
+
+          {/* Mobile vertical roadmap */}
+          <RevealGroup className="mx-auto mt-14 flex max-w-4xl flex-col sm:hidden">
+            {process.map((step, i) => (
+              <RevealItem key={step.number} className="flex gap-4">
+                <div className="flex flex-col items-center">
+                  <span className="h-2.5 w-2.5 flex-none bg-orange" />
+                  {i < process.length - 1 && <span className="mt-1 w-0.5 flex-1 bg-navy/15" />}
+                </div>
+                <div className="flex flex-col gap-2 pb-8">
+                  <h3 className="font-heading text-lg font-extrabold text-ink">{step.label}</h3>
+                  <p className="font-body text-sm leading-relaxed text-muted">{step.description}</p>
                 </div>
               </RevealItem>
             ))}
           </RevealGroup>
-          <Reveal className="mt-8 text-center">
+
+          {/* Desktop horizontal roadmap */}
+          <RevealGroup className="mx-auto mt-14 hidden max-w-5xl sm:grid sm:grid-cols-4 sm:grid-rows-[auto_2px_auto] sm:gap-y-0">
+            {process.map((step, i) => {
+              const isTop = i % 2 === 0;
+              return (
+                <RevealItem
+                  key={step.number}
+                  className={`flex flex-col gap-2 pr-4 ${colStarts[i]} ${
+                    isTop ? "sm:row-start-1 sm:self-end sm:pb-8" : "sm:row-start-3 sm:self-start sm:pt-8"
+                  }`}
+                >
+                  <h3 className="font-heading text-base font-extrabold text-ink">{step.label}</h3>
+                  <p className="font-body text-xs leading-relaxed text-muted">{step.description}</p>
+                </RevealItem>
+              );
+            })}
+
+            <div className="col-span-4 row-start-2">
+              <div className="relative h-0.5 w-full bg-navy/15">
+                {process.map((step, i) => (
+                  <span
+                    key={step.number}
+                    className="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 bg-orange"
+                    style={{ left: `${(i + 0.5) * (100 / process.length)}%` }}
+                  />
+                ))}
+              </div>
+            </div>
+          </RevealGroup>
+
+          <Reveal delay={0.1} className="mt-14 flex justify-center">
             <LinkButton href="/#contact" variant="accent">Request Corporate Training</LinkButton>
           </Reveal>
         </div>

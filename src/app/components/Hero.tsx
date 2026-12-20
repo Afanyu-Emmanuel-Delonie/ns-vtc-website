@@ -17,7 +17,7 @@ const item: Variants = {
 
 export default function Hero() {
   return (
-    <section className="relative isolate flex min-h-[80vh] w-full items-center justify-center overflow-hidden md:min-h-screen 2xl:min-h-[80vh]">
+    <section className="relative isolate flex min-h-[70vh] w-full items-center justify-center overflow-hidden md:min-h-screen 2xl:min-h-[80vh]">
       <Image
         src="/assets/hero.png"
         alt=""
@@ -51,7 +51,7 @@ export default function Hero() {
 
         <motion.div
           variants={item}
-          className="mt-2 flex w-full flex-col gap-3 px-6 sm:w-auto sm:flex-row sm:px-0"
+          className="mt-2 flex w-full flex-col gap-3 px-6 sm:w-auto sm:flex-row sm:items-center sm:px-0"
         >
           <LinkButton href="/programs" variant="accent">Explore Our Programs</LinkButton>
           <LinkButton href="/register" variant="secondaryOnDark">Apply for Training</LinkButton>

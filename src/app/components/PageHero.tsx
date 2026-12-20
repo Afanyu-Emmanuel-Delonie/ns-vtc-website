@@ -6,10 +6,14 @@ const patternCells = Array.from({ length: 6 }, (_, row) =>
   Array.from({ length: 6 }, (_, col) => {
     const distance = row + (5 - col);
     return Math.max(0, 1 - distance * 0.12);
-  })
+  }),
 ).flat();
 
-type Action = { href: string; label: string; variant: "primary" | "secondary" | "secondaryOnDark" | "accent" };
+type Action = {
+  href: string;
+  label: string;
+  variant: "primary" | "secondary" | "secondaryOnDark" | "accent";
+};
 
 type Props = {
   eyebrow?: string;
@@ -17,31 +21,92 @@ type Props = {
   description?: ReactNode;
   image?: string;
   actions?: Action[];
+  rings?: boolean;
 };
 
-export default function PageHero({ eyebrow, title, description, image, actions }: Props) {
+const ringSizes = [
+  { min: 220, max: 220 },
+  { min: 360, max: 380 },
+  { min: 500, max: 540 },
+  { min: 640, max: 700 },
+  { min: 780, max: 860 },
+];
+
+const ringSize = (min: number, max: number) =>
+  `clamp(${min}px, ${((max / 1280) * 100).toFixed(1)}vw, ${max}px)`;
+
+export default function PageHero({
+  eyebrow,
+  title,
+  description,
+  image,
+  actions,
+  rings = false,
+}: Props) {
   return (
-    <section className="relative flex min-h-[60vh] w-full items-center overflow-hidden bg-navy-dark">
+    <section className="relative flex min-h-[60vh] w-full items-center overflow-hidden bg-navy-dark sm:min-h-[80vh]">
       {image && (
-        <Image src={image} alt="" fill className="object-cover object-center" priority />
+        <Image
+          src={image}
+          alt=""
+          fill
+          className="object-cover object-center"
+          priority
+        />
       )}
-      <div className={`absolute inset-0 ${image ? "bg-navy-dark/80" : "bg-navy-dark"}`} />
       <div
-        className="pointer-events-none absolute -right-4 -top-4 grid grid-cols-6 gap-1.5"
-        aria-hidden="true"
-      >
-        {patternCells.map((opacity, i) => (
+        className={`absolute inset-0 ${image ? "bg-navy-dark/80" : "bg-navy-dark"}`}
+      />
+      {rings ? (
+        <div
+          className="pointer-events-none absolute right-0 bottom-0 h-0 w-0 sm:top-1/2 sm:bottom-auto sm:-translate-y-1/2"
+          aria-hidden="true"
+        >
+          {ringSizes.map(({ min, max }) => (
+            <span
+              key={max}
+              className="absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/10"
+              style={{ width: ringSize(min, max), height: ringSize(min, max) }}
+            />
+          ))}
           <span
-            key={i}
-            className="h-3 w-3 rounded-xs bg-white"
-            style={{ opacity: opacity * 0.4 }}
+            className="absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full border border-orange/30"
+            style={{
+              width: ringSize(140, 160),
+              height: ringSize(140, 160),
+              animationDuration: "3s",
+            }}
           />
-        ))}
-      </div>
+          <span
+            className="absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full border border-orange/20"
+            style={{
+              width: ringSize(250, 288),
+              height: ringSize(250, 288),
+              animationDuration: "3s",
+              animationDelay: "1s",
+            }}
+          />
+        </div>
+      ) : (
+        <div
+          className="pointer-events-none absolute -right-4 -top-4 grid grid-cols-6 gap-1.5"
+          aria-hidden="true"
+        >
+          {patternCells.map((opacity, i) => (
+            <span
+              key={i}
+              className="h-3 w-3 rounded-xs bg-white"
+              style={{ opacity: opacity * 0.4 }}
+            />
+          ))}
+        </div>
+      )}
 
       <div className="relative z-10 mx-auto flex w-full max-w-(--container-site) flex-col items-center gap-3 px-4 pb-16 pt-28 text-center sm:px-8">
         {eyebrow && (
-          <span className="text-xs font-bold uppercase tracking-widest text-orange">{eyebrow}</span>
+          <span className="text-xs font-bold uppercase tracking-widest text-orange">
+            {eyebrow}
+          </span>
         )}
         <h1 className="font-heading text-[clamp(32px,5vw,52px)] font-extrabold leading-[1.1] text-white">
           {title}
@@ -52,9 +117,11 @@ export default function PageHero({ eyebrow, title, description, image, actions }
           </p>
         )}
         {actions && actions.length > 0 && (
-          <div className="mt-2 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-2 flex w-full flex-col gap-3 px-6 sm:w-auto sm:flex-row sm:items-center sm:px-0">
             {actions.map((a) => (
-              <LinkButton key={a.href} href={a.href} variant={a.variant}>{a.label}</LinkButton>
+              <LinkButton key={a.href} href={a.href} variant={a.variant}>
+                {a.label}
+              </LinkButton>
             ))}
           </div>
         )}
