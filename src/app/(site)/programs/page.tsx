@@ -44,10 +44,9 @@ const categories = [
   },
 ];
 
-function SectionHeader({ eyebrow, title }: { eyebrow: string; title: string }) {
+function SectionHeader({ title }: { title: string }) {
   return (
     <Reveal className="flex flex-col items-center text-center">
-      <span className="text-xs font-bold uppercase tracking-widest text-orange">{eyebrow}</span>
       <h2 className="mt-2 font-heading text-2xl font-extrabold text-ink sm:text-3xl">{title}</h2>
     </Reveal>
   );
@@ -57,7 +56,6 @@ export default function ProgramsPage() {
   return (
     <main>
       <PageHero
-        eyebrow="Our Programs"
         title="Training That Opens Doors"
         description="Practical, industry-aligned vocational and safety training programs designed to prepare you for employment, entrepreneurship and professional growth."
         actions={[
@@ -69,7 +67,7 @@ export default function ProgramsPage() {
       {/* Overview — 3 program type cards */}
       <section className="px-[clamp(16px,5vw,64px)] py-[clamp(48px,6vw,80px)]">
         <div className="mx-auto max-w-(--container-site)">
-          <SectionHeader eyebrow="What We Offer" title="Our Training Programs" />
+          <SectionHeader title="Our Training Programs" />
           <RevealGroup className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-3">
             {categories.map((p) => (
               <RevealItem key={p.href}>
@@ -93,7 +91,7 @@ export default function ProgramsPage() {
       {/* Quick access — all TVET courses */}
       <section className="border-t border-border bg-surface px-[clamp(16px,5vw,64px)] py-[clamp(48px,6vw,80px)]">
         <div className="mx-auto max-w-(--container-site)">
-          <SectionHeader eyebrow="Browse by Course" title="All TVET Courses" />
+          <SectionHeader title="All TVET Courses" />
           <RevealGroup className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-7">
             {tvetCourses.map((course) => (
               <RevealItem key={course.slug}>
@@ -120,7 +118,6 @@ export default function ProgramsPage() {
       {/* CTA */}
       <section className="px-[clamp(16px,5vw,64px)] py-[clamp(48px,6vw,80px)]">
         <Reveal className="mx-auto flex max-w-(--container-site) flex-col items-center gap-4 text-center">
-          <span className="text-xs font-bold uppercase tracking-widest text-orange">Take the First Step</span>
           <h2 className="mt-2 font-heading text-2xl font-extrabold text-ink sm:text-3xl">Ready to Start Training?</h2>
           <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">Fill in the registration form and our team will get back to you with intake details and your start date.</p>
           <div className="mt-2 flex flex-col gap-3 sm:flex-row">

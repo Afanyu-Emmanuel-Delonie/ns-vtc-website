@@ -87,8 +87,7 @@ export default async function CoursePage({ params }: Props) {
           <div className="mt-6 flex flex-col gap-8 pb-12 lg:flex-row lg:items-end lg:justify-between">
             <div className="flex items-start gap-5">
               <div>
-                <span className="font-body text-xs font-semibold uppercase tracking-widest text-orange">TVET Training</span>
-                <h1 className="mt-1 font-heading text-[clamp(32px,5vw,52px)] font-extrabold leading-[1.1] text-white">
+                <h1 className="font-heading text-[clamp(32px,5vw,52px)] font-extrabold leading-[1.1] text-white">
                   {course.title}
                 </h1>
                 <p className="mt-2 max-w-lg font-body text-sm leading-relaxed text-white/60">{course.tagline}</p>
@@ -194,8 +193,7 @@ export default async function CoursePage({ params }: Props) {
         <div className="mx-auto max-w-(--container-site)">
           <Reveal className="flex flex-col items-start gap-1 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <span className="text-xs font-bold uppercase tracking-widest text-orange">Explore More</span>
-              <h2 className="mt-1 font-heading text-2xl font-extrabold text-ink sm:text-3xl">Other TVET Courses</h2>
+              <h2 className="font-heading text-2xl font-extrabold text-ink sm:text-3xl">Other TVET Courses</h2>
             </div>
             <Link
               href="/programs/tvet"

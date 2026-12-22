@@ -120,7 +120,6 @@ export default function HseClient() {
       <section className="bg-white px-[clamp(16px,5vw,64px)] py-[clamp(48px,6vw,80px)]">
         <div className="mx-auto max-w-(--container-site)">
           <Reveal className="mx-auto max-w-2xl text-center">
-            <span className="text-xs font-bold uppercase tracking-widest text-orange">After You Graduate</span>
             <h2 className="mt-2 font-heading text-2xl font-extrabold text-ink sm:text-3xl">Career Pathways</h2>
           </Reveal>
           <Reveal className="mt-8 flex flex-wrap justify-center gap-3">

@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import { LinkButton } from "./Button";
 
-type NavLink = { href: string; label: string };
+type NavLink = { href: string; label: string; highlight?: boolean };
 type NavGroup = { label: string; href: string; items: NavLink[] };
 type NavImage = { src: string; alt: string; caption: string };
 
@@ -42,10 +42,11 @@ const programmeGroups: NavGroup[] = [
     label: "Corporate Training",
     href: "/corporate-training",
     items: [
-      { href: "/corporate-training#customized", label: "Customized Company Training" },
-      { href: "/corporate-training#skills-development", label: "Employee Skills Development" },
-      { href: "/corporate-training#safety-awareness", label: "Workplace Safety Awareness" },
-      { href: "/corporate-training#technical-skills", label: "Technical Skills Improvement" },
+      { href: "/corporate-training#safety-training", label: "Safety Training" },
+      { href: "/corporate-training#skills-training", label: "Skills Training & Assessment" },
+      { href: "/corporate-training#where-we-train", label: "On-Site Training" },
+      { href: "/corporate-training#hire-graduates", label: "Hire Our Graduates" },
+      { href: "/corporate-training#request", label: "Request a Quote", highlight: true },
     ],
   },
   {
@@ -204,7 +205,11 @@ export default function Nav() {
                                   key={item.label}
                                   href={item.href}
                                   onClick={() => setOpenDropdown(null)}
-                                  className="rounded-control px-2 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface hover:text-navy"
+                                  className={
+                                    item.highlight
+                                      ? "rounded-control px-2 py-2 text-sm font-semibold text-orange transition-colors hover:bg-surface"
+                                      : "rounded-control px-2 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface hover:text-navy"
+                                  }
                                 >
                                   {item.label}
                                 </Link>
