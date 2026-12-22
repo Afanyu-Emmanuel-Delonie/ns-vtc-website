@@ -49,7 +49,6 @@ export default function ShortCoursesPage() {
   return (
     <main>
       <PageHero
-        eyebrow="Recap Short Courses"
         title="Already Skilled? Get Certified."
         description="Prove the skills you already have with a recognised certificate."
         actions={[
@@ -112,7 +111,6 @@ export default function ShortCoursesPage() {
       <section className="border-t border-border px-[clamp(16px,5vw,64px)] py-[clamp(48px,6vw,80px)]">
         <div className="mx-auto max-w-(--container-site)">
           <Reveal className="mx-auto max-w-2xl text-center">
-            <span className="text-xs font-bold uppercase tracking-widest text-orange">How It Works</span>
             <h2 className="mt-2 font-heading text-2xl font-extrabold text-ink sm:text-3xl">From Experience to Certificate</h2>
           </Reveal>
 

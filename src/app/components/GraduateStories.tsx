@@ -40,7 +40,17 @@ const ghostPaths = [
   "M 192 0 C 227.346 0 256 28.654 256 64 C 256 99.346 227.346 128 192 128 C 227.346 128 256 156.654 256 192 C 256 227.346 227.346 256 192 256 C 156.654 256 128 227.346 128 192 C 128 227.346 99.346 256 64 256 C 28.654 256 0 227.346 0 192 C 0 156.654 28.654 128 64 128 C 28.654 128 0 99.346 0 64 C 0 28.654 28.654 0 64 0 C 99.346 0 128 28.654 128 64 C 128 28.654 156.654 0 192 0 Z M 64 160 C 46.327 160 32 174.327 32 192 C 32 209.673 46.327 224 64 224 C 81.673 224 96 209.673 96 192 C 96 174.327 81.673 160 64 160 Z M 192 160 C 174.327 160 160 174.327 160 192 C 160 209.673 174.327 224 192 224 C 209.673 224 224 209.673 224 192 C 224 174.327 209.673 160 192 160 Z M 64 32 C 46.327 32 32 46.327 32 64 C 32 81.673 46.327 96 64 96 C 81.673 96 96 81.673 96 64 C 96 46.327 81.673 32 64 32 Z M 192 32 C 174.327 32 160 46.327 160 64 C 160 81.673 174.327 96 192 96 C 209.673 96 224 81.673 224 64 C 224 46.327 209.673 32 192 32 Z",
 ];
 
-export default function GraduateStories() {
+type Props = {
+  eyebrow?: string;
+  title?: string;
+  description?: string;
+};
+
+export default function GraduateStories({
+  eyebrow = "Hear From Our Community",
+  title = "In Their Own Words",
+  description = "Real experiences from graduates and the employers who train, hire and work with them.",
+}: Props) {
   const scrollerRef = useRef<HTMLDivElement>(null);
 
   if (stories.length === 0) return null;
@@ -59,13 +69,13 @@ export default function GraduateStories() {
         <Reveal className="flex flex-col items-center gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="mx-auto max-w-2xl text-center sm:mx-0 sm:text-left">
             <span className="text-xs font-bold uppercase tracking-widest text-orange">
-              Hear From Our Community
+              {eyebrow}
             </span>
             <h2 className="mt-2 font-heading text-[clamp(28px,3.4vw,40px)] font-extrabold leading-[1.15] text-ink">
-              In Their Own Words
+              {title}
             </h2>
             <p className="mt-3 max-w-xl font-body text-sm leading-relaxed text-muted">
-              Real experiences from graduates and the employers who train, hire and work with them.
+              {description}
             </p>
           </div>
 

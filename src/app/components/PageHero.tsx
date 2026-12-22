@@ -16,6 +16,7 @@ type Action = {
 };
 
 type Props = {
+  id?: string;
   eyebrow?: string;
   title: string;
   description?: ReactNode;
@@ -36,6 +37,7 @@ const ringSize = (min: number, max: number) =>
   `clamp(${min}px, ${((max / 1280) * 100).toFixed(1)}vw, ${max}px)`;
 
 export default function PageHero({
+  id,
   eyebrow,
   title,
   description,
@@ -44,7 +46,7 @@ export default function PageHero({
   rings = false,
 }: Props) {
   return (
-    <section className="relative flex min-h-[60vh] w-full items-center overflow-hidden bg-navy-dark sm:min-h-[80vh]">
+    <section id={id} className="relative flex min-h-[80vh] w-full scroll-mt-28 items-center overflow-hidden bg-navy-dark sm:min-h-[80vh]">
       {image && (
         <Image
           src={image}
@@ -108,7 +110,7 @@ export default function PageHero({
             {eyebrow}
           </span>
         )}
-        <h1 className="font-heading text-[clamp(32px,5vw,52px)] font-extrabold leading-[1.1] text-white">
+        <h1 className="max-w-5xl font-heading text-[clamp(32px,5vw,52px)] font-extrabold leading-[1.1] text-white">
           {title}
         </h1>
         {description && (

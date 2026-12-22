@@ -57,7 +57,6 @@ export default function TvetPage() {
   return (
     <main>
       <PageHero
-        eyebrow="VTC Trades"
         title="Build A Skilled Trade."
         description="Structured, certified training in construction, metalwork, woodworking, garment production and workplace safety."
         actions={[
@@ -123,7 +122,6 @@ export default function TvetPage() {
       <section className="border-t border-border px-[clamp(16px,5vw,64px)] py-[clamp(48px,6vw,80px)]">
         <div className="mx-auto max-w-(--container-site)">
           <Reveal className="mx-auto max-w-2xl text-center">
-            <span className="text-xs font-bold uppercase tracking-widest text-orange">How It Works</span>
             <h2 className="mt-2 font-heading text-2xl font-extrabold text-ink sm:text-3xl">From Enrollment to Certificate</h2>
           </Reveal>
 
