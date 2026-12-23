@@ -1,17 +1,27 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import PageHero from "../../components/PageHero";
 import Reveal from "../../components/Reveal";
 import RevealGroup from "../../components/RevealGroup";
 import RevealItem from "../../components/RevealItem";
 import { LinkButton } from "../../components/Button";
 import GraduateStories from "../../components/GraduateStories";
+import RequestForm from "../../components/RequestForm";
+
+const REQUEST_HREF = "/corporate-training#request";
+const SAFETY_TRAINING_HREF = "/corporate-training?need=training&service=safety#request";
+const SKILLS_TRAINING_HREF = "/corporate-training?need=training&service=skills#request";
+const WORKERS_INTERNS_HREF = "/corporate-training?need=workers,interns#request";
+const ONSITE_TRAINING_HREF = "/corporate-training?need=training&location=site#request";
+const CENTRE_TRAINING_HREF = "/corporate-training?need=training&location=centre#request";
+const WORKERS_HREF = "/corporate-training?need=workers#request";
 
 const corporateAreas = [
-  { id: "safety-training", title: "Safety Training", description: "Customized HSE training and safety awareness sessions.", icon: <path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" /> },
-  { id: "skills-training", title: "Skills Training and Assessment", description: "Construction trades, employee skills assessment and workforce capacity development.", icon: <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" /> },
-  { id: undefined, title: "Workers and Interns", description: "Graduate referrals and internship coordination.", icon: <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /> },
+  { id: "safety-training", title: "Safety Training", description: "Customized HSE training and safety awareness sessions.", icon: <path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" />, requestLabel: "Request Safety Training", requestHref: SAFETY_TRAINING_HREF },
+  { id: "skills-training", title: "Skills Training and Assessment", description: "Construction trades, employee skills assessment and workforce capacity development.", icon: <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />, requestLabel: "Request Skills Training", requestHref: SKILLS_TRAINING_HREF },
+  { id: undefined, title: "Workers and Interns", description: "Graduate referrals and internship coordination.", icon: <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />, requestLabel: "Request Workers or Interns", requestHref: WORKERS_INTERNS_HREF },
 ];
 
 const whereWeTrain = [
@@ -21,6 +31,7 @@ const whereWeTrain = [
     bestFor: ["Larger teams", "Crews that can't leave site", "Site-specific risks"],
     youProvide: "a safe practice area, a space for briefings and time for your workers to attend",
     buttonLabel: "Request On-Site Training",
+    href: ONSITE_TRAINING_HREF,
     icon: (
       <>
         <path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
@@ -34,6 +45,7 @@ const whereWeTrain = [
     bestFor: ["Smaller groups", "Hands-on trade practice", "No training space on-site"],
     youProvide: "a list of participants and transport to the centre",
     buttonLabel: "Request Training at Our Centre",
+    href: CENTRE_TRAINING_HREF,
     icon: (
       <>
         <path d="M8 9l5 5v7h-5v-4m0 4h-5v-7l5 -5m1 1v-6a1 1 0 0 1 1 -1h10a1 1 0 0 1 1 1v17h-8" />
@@ -60,11 +72,10 @@ export default function CorporateTrainingClient() {
   return (
     <main>
       <PageHero
-        id="request"
         title="Safety and skills training for your workforce"
         description="Practical training for construction companies, contractors, NGOs and institutions, at our centre in Bugesera or on your site."
         actions={[
-          { href: "/#contact", label: "Request a Quote", variant: "accent" },
+          { href: REQUEST_HREF, label: "Request a Quote", variant: "accent" },
           { href: "#hire-graduates", label: "Hire Our Graduates", variant: "secondaryOnDark" },
         ]}
         rings
@@ -91,9 +102,16 @@ export default function CorporateTrainingClient() {
                       {area.icon}
                     </svg>
                   </span>
-                  <div className="relative">
+                  <div className="relative flex h-full flex-col">
                     <p className="font-heading text-sm font-bold text-ink">{area.title}</p>
                     <p className="mt-2 font-body text-xs leading-relaxed text-muted">{area.description}</p>
+                    <Link
+                      href={area.requestHref}
+                      className="mt-4 inline-flex w-fit items-center gap-1 font-body text-xs font-semibold text-navy transition-colors hover:text-navy-dark"
+                    >
+                      {area.requestLabel}
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                    </Link>
                   </div>
                 </div>
               </RevealItem>
@@ -152,7 +170,7 @@ export default function CorporateTrainingClient() {
 
           <Reveal delay={0.1} className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
             {whereWeTrain.map((option, i) => (
-              <LinkButton key={option.buttonLabel} href="/#contact" variant={i === 0 ? "primary" : "secondaryOnDark"}>
+              <LinkButton key={option.buttonLabel} href={option.href} variant={i === 0 ? "primary" : "secondaryOnDark"}>
                 {option.buttonLabel}
               </LinkButton>
             ))}
@@ -212,7 +230,7 @@ export default function CorporateTrainingClient() {
           </RevealGroup>
 
           <Reveal delay={0.1} className="mt-14 flex justify-center">
-            <LinkButton href="/#contact" variant="accent">Request Corporate Training</LinkButton>
+            <LinkButton href={REQUEST_HREF} variant="accent">Request a Quote</LinkButton>
           </Reveal>
         </div>
       </section>
@@ -234,11 +252,13 @@ export default function CorporateTrainingClient() {
           <p className="max-w-lg font-body text-sm leading-relaxed text-on-navy">
             Tell us the trade, number of workers, site and start date. We refer suitable candidates, and the final decision is yours.
           </p>
-          <LinkButton href="/#contact" variant="accent">Request Workers</LinkButton>
+          <LinkButton href={WORKERS_HREF} variant="accent">Request Workers</LinkButton>
         </Reveal>
       </section>
 
       <GraduateStories title="What Our Clients Say" />
+
+      <RequestForm />
     </main>
   );
 }

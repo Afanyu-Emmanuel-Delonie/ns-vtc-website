@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const job = await getJob(slug);
   if (!job) return {};
-  const title = `${job.title as string} — Careers`;
+  const title = `${job.title as string} | Careers`;
   const description = (job.description as string) ?? `${job.title} position at NS-VTC, ${job.location ?? "Bugesera, Rwanda"}.`;
   return {
     title,

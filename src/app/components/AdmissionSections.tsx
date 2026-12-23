@@ -8,7 +8,7 @@ const steps = [
   {
     number: "01",
     title: "Choose Your Course",
-    description: "Browse our available programs — TVET trades, HSE training or corporate courses — and select the one that matches your goals.",
+    description: "Browse our available programs, TVET trades, HSE training or corporate courses, and select the one that matches your goals.",
     icon: <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m-6 9 2 2 4-4" />,
   },
   {
@@ -65,9 +65,9 @@ const requirements = [
   },
 ];
 
-type Props = { applyHref?: string; applyLabel?: string };
+type Props = { applyHref?: string; applyLabel?: string; showEyebrows?: boolean };
 
-export default function AdmissionSections({ applyHref = "/register", applyLabel = "Apply Now" }: Props) {
+export default function AdmissionSections({ applyHref = "/register", applyLabel = "Apply Now", showEyebrows = true }: Props) {
   return (
     <>
       {/* Application Process */}
@@ -83,7 +83,7 @@ export default function AdmissionSections({ applyHref = "/register", applyLabel 
         <div className="mx-auto grid max-w-(--container-site) gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
           <div className="lg:sticky lg:top-28 lg:self-start">
             <Reveal>
-              <span className="text-xs font-bold uppercase tracking-widest text-orange">How It Works</span>
+              {showEyebrows && <span className="text-xs font-bold uppercase tracking-widest text-orange">How It Works</span>}
               <h2 className="mt-2 font-heading text-[clamp(28px,3.4vw,40px)] font-extrabold leading-[1.15] text-white">
                 Application Process
               </h2>
@@ -124,7 +124,7 @@ export default function AdmissionSections({ applyHref = "/register", applyLabel 
           <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
             <div className="lg:sticky lg:top-28 lg:self-start">
               <Reveal>
-                <span className="text-xs font-bold uppercase tracking-widest text-orange">Before You Apply</span>
+                {showEyebrows && <span className="text-xs font-bold uppercase tracking-widest text-orange">Before You Apply</span>}
                 <h2 className="mt-2 font-heading text-[clamp(28px,3.4vw,40px)] font-extrabold leading-[1.15] text-ink">
                   Entry Requirements
                 </h2>

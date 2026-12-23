@@ -6,8 +6,9 @@ import Reveal from "../../../components/Reveal";
 import RevealGroup from "../../../components/RevealGroup";
 import RevealItem from "../../../components/RevealItem";
 import AdmissionSections from "../../../components/AdmissionSections";
+import FAQ from "../../../components/FAQ";
 import { LinkButton } from "../../../components/Button";
-import { tvetCourses } from "../../../constants";
+import { tvetCourses, shortCoursesFaqs } from "../../../constants";
 
 export const metadata: Metadata = {
   title: "Recap Short Courses | NS-VTC",
@@ -166,7 +167,9 @@ export default function ShortCoursesPage() {
         </div>
       </section>
 
-      <AdmissionSections applyHref="/register" applyLabel="Apply Now" />
+      <AdmissionSections applyHref="/register" applyLabel="Apply Now" showEyebrows={false} />
+
+      <FAQ items={shortCoursesFaqs} contactHref="/#contact" />
     </main>
   );
 }

@@ -41,13 +41,11 @@ const ghostPaths = [
 ];
 
 type Props = {
-  eyebrow?: string;
   title?: string;
   description?: string;
 };
 
 export default function GraduateStories({
-  eyebrow = "Hear From Our Community",
   title = "In Their Own Words",
   description = "Real experiences from graduates and the employers who train, hire and work with them.",
 }: Props) {
@@ -68,10 +66,7 @@ export default function GraduateStories({
       <div className="mx-auto max-w-(--container-site)">
         <Reveal className="flex flex-col items-center gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="mx-auto max-w-2xl text-center sm:mx-0 sm:text-left">
-            <span className="text-xs font-bold uppercase tracking-widest text-orange">
-              {eyebrow}
-            </span>
-            <h2 className="mt-2 font-heading text-[clamp(28px,3.4vw,40px)] font-extrabold leading-[1.15] text-ink">
+            <h2 className="font-heading text-[clamp(28px,3.4vw,40px)] font-extrabold leading-[1.15] text-ink">
               {title}
             </h2>
             <p className="mt-3 max-w-xl font-body text-sm leading-relaxed text-muted">

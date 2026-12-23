@@ -19,7 +19,7 @@ import { blogPosts } from "./blog/posts";
 export const metadata: Metadata = {
   title: "Vocational Training in Bugesera, Rwanda",
   description:
-    "NS-VTC offers practical TVET, HSE and corporate training in Bugesera, Rwanda — scaffolding, welding, masonry, carpentry and more.",
+    "NS-VTC offers practical TVET, HSE and corporate training in Bugesera, Rwanda: scaffolding, welding, masonry, carpentry and more.",
   alternates: { canonical: "/" },
   openGraph: { url: "/" },
 };
