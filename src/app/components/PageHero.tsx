@@ -13,6 +13,8 @@ type Action = {
   href: string;
   label: string;
   variant: "primary" | "secondary" | "secondaryOnDark" | "accent";
+  target?: string;
+  rel?: string;
 };
 
 type Props = {
@@ -121,7 +123,7 @@ export default function PageHero({
         {actions && actions.length > 0 && (
           <div className="mt-2 flex w-full flex-col gap-3 px-6 sm:w-auto sm:flex-row sm:items-center sm:px-0">
             {actions.map((a) => (
-              <LinkButton key={a.href} href={a.href} variant={a.variant}>
+              <LinkButton key={a.href} href={a.href} variant={a.variant} target={a.target} rel={a.rel}>
                 {a.label}
               </LinkButton>
             ))}

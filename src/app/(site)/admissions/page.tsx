@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import PageHero from "../../components/PageHero";
 import AdmissionSections from "../../components/AdmissionSections";
+import { CONTACT } from "../../constants";
 
 export const metadata: Metadata = {
   title: "Admissions",
@@ -10,17 +11,27 @@ export const metadata: Metadata = {
   openGraph: { url: "/admissions" },
 };
 
+const whatsappMessage = encodeURIComponent(
+  "Hello NS-VTC, I'd like to ask about applying for training.",
+);
+
 export default function AdmissionsPage() {
   return (
     <main>
       <PageHero
-        eyebrow="Admissions"
-        title="How to Apply"
-        description="A simple five-step application process to help you secure your place and start training at NS-VTC."
+        title="Start your training at NS-VTC"
+        description="See what you need, what it costs and when you can start, then apply online."
         actions={[
-          { href: "/programs", label: "Explore Programs", variant: "accent" },
-          { href: "/register", label: "Apply Now", variant: "secondaryOnDark" },
+          { href: "/register", label: "Apply Online", variant: "accent" },
+          {
+            href: `https://wa.me/${CONTACT.whatsappNumber}?text=${whatsappMessage}`,
+            label: "Ask on WhatsApp",
+            variant: "secondaryOnDark",
+            target: "_blank",
+            rel: "noopener noreferrer",
+          },
         ]}
+        rings
       />
       <AdmissionSections applyHref="/register" applyLabel="Apply Now" />
     </main>
