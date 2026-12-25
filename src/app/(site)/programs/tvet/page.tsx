@@ -6,8 +6,9 @@ import Reveal from "../../../components/Reveal";
 import RevealGroup from "../../../components/RevealGroup";
 import RevealItem from "../../../components/RevealItem";
 import AdmissionSections from "../../../components/AdmissionSections";
+import FAQ from "../../../components/FAQ";
 import { LinkButton } from "../../../components/Button";
-import { tvetCourses } from "../../../constants";
+import { tvetCourses, tvetFaqs } from "../../../constants";
 
 export const metadata: Metadata = {
   title: "VTC Trades | NS-VTC",
@@ -177,7 +178,9 @@ export default function TvetPage() {
         </div>
       </section>
 
-      <AdmissionSections applyHref="/register" applyLabel="Enroll Now" />
+      <AdmissionSections applyHref="/register" applyLabel="Enroll Now" showEyebrows={false} />
+
+      <FAQ items={tvetFaqs} contactHref="/#contact" />
     </main>
   );
 }

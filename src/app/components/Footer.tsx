@@ -2,9 +2,27 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { LinkButton } from "./Button";
 import { useState, useEffect } from "react";
 import { CONTACT, SITE_FULL_NAME, SOCIAL_LINKS } from "../constants";
+
+const ctaContent = {
+  default: {
+    heading: "Ready to Build Your Skills?",
+    text: "Fill in the registration form and our team will get back to you with your intake details and start date.",
+    primaryHref: "/register",
+    primaryLabel: "Apply for Training",
+    whatsappMessage: "Hello NS-VTC, I'd like to know more about your training programmes.",
+  },
+  corporateTraining: {
+    heading: "Ready to train your team?",
+    text: "Tell us what your team needs, how many people and where. We'll discuss it with you and send a proposal and quotation.",
+    primaryHref: "#request",
+    primaryLabel: "Request a Quote",
+    whatsappMessage: "Hello NS-VTC, I'd like to request training or workers for my team.",
+  },
+};
 
 const quickLinks = [
   { href: "/", label: "Home" },
@@ -98,6 +116,8 @@ function FooterColumn({
 
 export default function Footer() {
   const [year, setYear] = useState<number | null>(null);
+  const pathname = usePathname();
+  const cta = pathname?.startsWith("/corporate-training") ? ctaContent.corporateTraining : ctaContent.default;
 
   useEffect(() => {
     setYear(new Date().getFullYear());
@@ -110,16 +130,16 @@ export default function Footer() {
         <div className="mb-12 flex flex-col items-center gap-6 rounded-[28px] bg-navy-dark px-8 py-10 text-center sm:px-12 sm:py-12">
           <div className="max-w-xl">
             <h2 className="font-heading text-[clamp(24px,3vw,36px)] font-extrabold leading-tight text-white">
-              Ready to Build Your Skills?
+              {cta.heading}
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-white/60">
-              Fill in the registration form and our team will get back to you with your intake details and start date.
+              {cta.text}
             </p>
           </div>
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-            <LinkButton href="/register" variant="primary">Apply for Training</LinkButton>
+            <LinkButton href={cta.primaryHref} variant="primary">{cta.primaryLabel}</LinkButton>
             <LinkButton
-              href={`https://wa.me/${CONTACT.whatsappNumber}?text=${encodeURIComponent("Hello NS-VTC, I'd like to know more about your training programmes.")}`}
+              href={`https://wa.me/${CONTACT.whatsappNumber}?text=${encodeURIComponent(cta.whatsappMessage)}`}
               target="_blank"
               rel="noopener noreferrer"
               variant="secondaryOnDark"

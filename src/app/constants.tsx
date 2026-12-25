@@ -232,6 +232,62 @@ export function getCourse(slug: string) {
   return tvetCourses.find((c) => c.slug === slug);
 }
 
+export const tvetFaqs = [
+  {
+    question: "Which trades can I train in?",
+    answer:
+      "We offer Tailoring, Welding, Carpentry and Masonry as full VTC trades, plus recap short courses in Scaffolding, Steel Fixing and Painting, and a dedicated HSE programme.",
+  },
+  {
+    question: "How long does each trade take?",
+    answer:
+      "Tailoring and Welding run for six months, Masonry and HSE run for three months. Duration for Scaffolding, Steel Fixing, Carpentry and Painting depends on the intake, contact us to confirm.",
+  },
+  {
+    question: "Do I need prior experience to join a trade?",
+    answer:
+      "No prior experience is required for most trades. Training starts with the basics and builds up to hands-on, workshop-based practice.",
+  },
+  {
+    question: "Will I receive a certificate after completing a trade?",
+    answer:
+      "Yes. Trainees who complete assessments receive a recognised trade certificate for their chosen course.",
+  },
+  {
+    question: "What happens after I complete my trade training?",
+    answer:
+      "Our training prepares you for employment or self-employment. We also support graduates with job placement referrals through our Careers & Employers programme.",
+  },
+];
+
+export const shortCoursesFaqs = [
+  {
+    question: "What are recap short courses?",
+    answer:
+      "Recap short courses are for people who already work in Scaffolding, Steel Fixing or Painting. We assess what you already know, fill in any gaps and issue a recognised certificate proving your skill level.",
+  },
+  {
+    question: "Do I need experience to join a recap course?",
+    answer:
+      "Yes. Recap courses are built for experienced workers who need their skills assessed and certified, not for beginners starting from scratch.",
+  },
+  {
+    question: "How long does a recap course take?",
+    answer:
+      "There is no fixed duration. Training is tailored to the gaps found during your skills assessment, so you can start anytime.",
+  },
+  {
+    question: "Will I get a certificate?",
+    answer:
+      "Yes. Once your assessment and recap training are complete, you receive a recognised certificate proving your skill level.",
+  },
+  {
+    question: "Is a recap course different from full VTC trade training?",
+    answer:
+      "Yes. Full VTC trades like Tailoring, Welding, Carpentry and Masonry are structured, multi-month programmes for beginners. Recap courses are short, targeted sessions for workers who already have the skill.",
+  },
+];
+
 // ---------------------------------------------------------------------------
 // HSE Training (/programs/hse)
 // ---------------------------------------------------------------------------

@@ -21,7 +21,7 @@ const services = [
   },
   {
     label: "On-Site & Institutional Training",
-    description: "We come to you or host your team — flexible delivery to fit your schedule and location.",
+    description: "We come to you or host your team: flexible delivery to fit your schedule and location.",
     icon: <path d="M3 21h18M6 21V8a1 1 0 0 1 1-1h3v14M14 21V4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v17M9 11h.01M9 15h.01" />,
   },
   {

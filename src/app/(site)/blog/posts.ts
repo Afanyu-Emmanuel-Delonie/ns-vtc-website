@@ -49,7 +49,7 @@ export const blogPosts: BlogPost[] = [
       {
         heading: "Who this course is for",
         paragraphs: [
-          "You don't need prior welding experience to start. The course is open to young people and adults who want a practical trade skill, with training conducted in Kinyarwanda and English. What matters more than prior experience is a willingness to show up consistently for practical sessions and follow workshop safety procedures — PPE is required throughout.",
+          "You don't need prior welding experience to start. The course is open to young people and adults who want a practical trade skill, with training conducted in Kinyarwanda and English. What matters more than prior experience is a willingness to show up consistently for practical sessions and follow workshop safety procedures. PPE is required throughout.",
         ],
       },
       {
@@ -90,9 +90,9 @@ export const blogPosts: BlogPost[] = [
         heading: "What the course covers",
         paragraphs: [],
         list: [
-          "Occupational Health & Safety — workplace principles, responsibilities and safe working environments",
+          "Occupational Health & Safety: workplace principles, responsibilities and safe working environments",
           "Hazard Identification & Risk Assessment",
-          "Personal Protective Equipment — selection, use, inspection and maintenance",
+          "Personal Protective Equipment: selection, use, inspection and maintenance",
           "Fire Safety & Emergency Response",
           "Workplace Safety Procedures",
           "Accident Prevention & Reporting",
@@ -140,7 +140,7 @@ export const blogPosts: BlogPost[] = [
     slug: "how-to-apply-ns-vtc-admissions-guide",
     title: "How to Apply to NS-VTC: A Step-by-Step Admissions Guide",
     excerpt:
-      "Everything you need to know about applying to NS-VTC — the five-step process, entry requirements and accommodation.",
+      "Everything you need to know about applying to NS-VTC: the five-step process, entry requirements and accommodation.",
     publishedAt: "2026-12-01",
     relatedHref: "/admissions",
     relatedLabel: "View the full Admissions page",
@@ -154,11 +154,11 @@ export const blogPosts: BlogPost[] = [
         heading: "The five-step process",
         paragraphs: [],
         list: [
-          "1. Choose your course — browse our TVET trades, HSE training or corporate courses and pick the one that matches your goals.",
-          "2. Contact us — reach out by phone or email to confirm the next intake date, course availability and any entry requirements.",
-          "3. Submit your application — complete the online registration form, or visit us in person at our campus.",
-          "4. Confirm your place — once your application is reviewed, you'll receive confirmation and your start date.",
-          "5. Begin training — arrive on your start date ready to learn.",
+          "1. Choose your course: browse our TVET trades, HSE training or corporate courses and pick the one that matches your goals.",
+          "2. Contact us: reach out by phone or email to confirm the next intake date, course availability and any entry requirements.",
+          "3. Submit your application: complete the online registration form, or visit us in person at our campus.",
+          "4. Confirm your place: once your application is reviewed, you'll receive confirmation and your start date.",
+          "5. Begin training: arrive on your start date ready to learn.",
         ],
       },
       {
@@ -176,7 +176,7 @@ export const blogPosts: BlogPost[] = [
       {
         heading: "A note on outcomes",
         paragraphs: [
-          "Our training is designed to prepare learners for employment and self-employment opportunities — but like any training institution, we can't guarantee a job at the end of it. What we can offer is practical, hands-on instruction in a real workshop environment.",
+          "Our training is designed to prepare learners for employment and self-employment opportunities, but like any training institution, we can't guarantee a job at the end of it. What we can offer is practical, hands-on instruction in a real workshop environment.",
         ],
       },
       {

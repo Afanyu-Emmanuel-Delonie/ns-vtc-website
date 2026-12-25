@@ -2,9 +2,14 @@
 
 import { useState } from "react";
 import { LinkButton } from "./Button";
-import { faqs } from "../constants";
+import { faqs as defaultFaqs } from "../constants";
 
-export default function FAQ() {
+type Props = {
+  items?: { question: string; answer: string }[];
+  contactHref?: string;
+};
+
+export default function FAQ({ items = defaultFaqs, contactHref = "#contact" }: Props) {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
@@ -21,14 +26,14 @@ export default function FAQ() {
             accommodation at NS-VTC.
           </p>
           <div className="mt-8">
-            <LinkButton href="#contact" variant="accent">
+            <LinkButton href={contactHref} variant="accent">
               Contact Us
             </LinkButton>
           </div>
         </div>
 
         <ul className="flex flex-col">
-          {faqs.map((faq, index) => {
+          {items.map((faq, index) => {
             const open = openIndex === index;
             return (
               <li key={faq.question} className="border-b border-border">
