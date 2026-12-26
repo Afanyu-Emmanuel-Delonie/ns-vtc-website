@@ -2,26 +2,31 @@ import type { Metadata } from "next";
 import { collection, doc, getDoc, getDocs } from "firebase/firestore";
 import { db } from "../../../../lib/firebase";
 import JobDetailClient from "./JobDetailClient";
+import { sampleOpenings } from "../sampleOpenings";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateStaticParams() {
   const snap = await getDocs(collection(db, "jobs"));
-  const slugs = snap.docs.map((d) => d.id);
-  return slugs.length > 0 ? slugs.map((slug) => ({ slug })) : [{ slug: "_" }];
+  // TEMP: also prebuild the static sample opening slugs so the design can
+  // be reviewed on the exported site. Remove once real data flows in.
+  const slugs = new Set([...snap.docs.map((d) => d.id), ...sampleOpenings.map((o) => o.id)]);
+  return slugs.size > 0 ? [...slugs].map((slug) => ({ slug })) : [{ slug: "_" }];
 }
 
-async function getJob(slug: string) {
+async function getOpening(slug: string) {
   const snap = await getDoc(doc(db, "jobs", slug));
-  return snap.exists() ? { id: snap.id, ...snap.data() } as Record<string, unknown> : null;
+  if (snap.exists()) return { id: snap.id, ...snap.data() } as Record<string, unknown>;
+  return sampleOpenings.find((o) => o.id === slug) as unknown as Record<string, unknown> | undefined ?? null;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const job = await getJob(slug);
-  if (!job) return {};
-  const title = `${job.title as string} | Careers`;
-  const description = (job.description as string) ?? `${job.title} position at NS-VTC, ${job.location ?? "Bugesera, Rwanda"}.`;
+  const opening = await getOpening(slug);
+  if (!opening) return {};
+  const title = `${opening.title as string} | Careers`;
+  const employer = (opening.employer as string) || "a partner employer";
+  const description = `${opening.kind ?? "Opening"}: ${opening.title} with ${employer} in ${opening.location ?? "Bugesera, Rwanda"}.`;
   return {
     title,
     description,
@@ -32,26 +37,28 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function JobDetailPage({ params }: Props) {
   const { slug } = await params;
-  const job = await getJob(slug);
+  const opening = await getOpening(slug);
 
-  const jsonLd = job
+  const jsonLd = opening
     ? {
         "@context": "https://schema.org",
         "@type": "JobPosting",
-        title: job.title,
-        description: job.body ?? job.description,
+        title: opening.title,
+        description: opening.aboutWork ?? opening.title,
         datePosted: new Date().toISOString(),
-        employmentType: (job.type as string)?.toUpperCase().replace(/[\s-]+/g, "_"),
+        validThrough: opening.closingDate
+          ? new Date(`${opening.closingDate as string}T23:59:59`).toISOString()
+          : undefined,
+        employmentType: opening.kind === "Internship" ? "INTERN" : "OTHER",
         hiringOrganization: {
           "@type": "Organization",
-          name: "NS-VTC",
-          sameAs: "https://newtonsafetyvtc.com",
+          name: (opening.employer as string) || "NS-VTC",
         },
         jobLocation: {
           "@type": "Place",
           address: {
             "@type": "PostalAddress",
-            addressLocality: "Bugesera District",
+            addressLocality: (opening.location as string) ?? "Bugesera District",
             addressRegion: "Eastern Province",
             addressCountry: "RW",
           },

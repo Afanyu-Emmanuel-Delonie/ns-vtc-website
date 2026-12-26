@@ -3,181 +3,266 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { collection, doc, getDoc, getDocs, query, where, orderBy } from "firebase/firestore";
+import Image from "next/image";
+import { collection, doc, getDoc, getDocs, query, where } from "firebase/firestore";
 import { db } from "../../../../lib/firebase";
+import PageHero from "../../../components/PageHero";
 import Reveal from "../../../components/Reveal";
 import RevealGroup from "../../../components/RevealGroup";
 import RevealItem from "../../../components/RevealItem";
-import { LinkButton } from "../../../components/Button";
-import { CONTACT, deptColors } from "../../../constants";
+import { openingKindColors, CONTACT } from "../../../constants";
+import { sampleOpenings, type Opening } from "../sampleOpenings";
 
-type Job = {
-  id: string;
-  title: string;
-  department: string;
-  type: string;
-  location: string;
-  description: string;
-  body: string;
-  responsibilities: string[];
-  requirements: string[];
-  qualifications: string[];
-  archived: boolean;
-};
+function formatDate(iso: string) {
+  if (!iso) return "";
+  const d = new Date(`${iso}T00:00:00`);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+
+const afterApplySteps = [
+  "We check your details against the requirements.",
+  "If you match, we share your profile with the employer.",
+  "The employer contacts the people they want to interview.",
+];
 
 export default function JobDetailClient() {
   const { slug } = useParams<{ slug: string }>();
-  const [job, setJob] = useState<Job | null | undefined>(undefined);
-  const [others, setOthers] = useState<Job[]>([]);
+  const [opening, setOpening] = useState<Opening | null | undefined>(undefined);
+  const [others, setOthers] = useState<Opening[]>([]);
 
   useEffect(() => {
+    // TEMP: fall back to static sample openings while the real backend has
+    // none to show, so the design can be reviewed. Remove once real data flows in.
     async function load() {
       const snap = await getDoc(doc(db, "jobs", slug));
-      if (!snap.exists()) { setJob(null); return; }
-      const j = { id: snap.id, ...snap.data() } as Job;
-      setJob(j);
-      const othersSnap = await getDocs(query(collection(db, "jobs"), where("archived", "==", false), orderBy("title")));
-      setOthers(othersSnap.docs.map((d) => ({ id: d.id, ...d.data() } as Job)).filter((o) => o.id !== j.id));
+      if (!snap.exists()) {
+        const sample = sampleOpenings.find((o) => o.id === slug);
+        if (sample) {
+          setOpening(sample);
+          setOthers(sampleOpenings.filter((o) => o.id !== slug));
+          return;
+        }
+        setOpening(null);
+        return;
+      }
+      const o = { id: snap.id, ...snap.data() } as Opening;
+      setOpening(o);
+      const othersSnap = await getDocs(query(collection(db, "jobs"), where("archived", "==", false)));
+      const realOthers = othersSnap.docs.map((d) => ({ id: d.id, ...d.data() } as Opening)).filter((x) => x.id !== o.id);
+      setOthers(realOthers.length > 0 ? realOthers : sampleOpenings.filter((s) => s.id !== o.id));
     }
     load();
   }, [slug]);
 
-  if (job === undefined) {
+  if (opening === undefined) {
     return <div className="flex min-h-screen items-center justify-center"><p className="font-body text-sm text-muted">Loading...</p></div>;
   }
-  if (job === null) {
-    return <div className="flex min-h-screen items-center justify-center"><p className="font-body text-sm text-muted">Position not found.</p></div>;
+  if (opening === null) {
+    return <div className="flex min-h-screen items-center justify-center"><p className="font-body text-sm text-muted">Opening not found.</p></div>;
   }
 
-  const applyHref = `${CONTACT.emailHref}?subject=Application%20-%20${encodeURIComponent(job.title)}`;
+  const employer = opening.employer || "Private employer";
+  const applyHref = `/careers/register?job=${opening.id}`;
+  const whatsappHref = `https://wa.me/${CONTACT.whatsappNumber}?text=${encodeURIComponent(
+    `Hello NS-VTC, I have a question about the ${opening.title} opening.`,
+  )}`;
+
+  const summaryItems = [
+    { label: "Location", value: opening.location || "—" },
+    { label: "Work Type", value: opening.workType || "—" },
+    { label: "Length", value: opening.length || "—" },
+    { label: "Start Date", value: formatDate(opening.startDate) || "—" },
+    { label: "Pay", value: opening.pay || "Discussed with the employer" },
+    { label: "People Needed", value: opening.peopleNeeded || "—" },
+    { label: "Apply Before", value: formatDate(opening.closingDate) || "—" },
+  ];
+
+  const offeredItems = [
+    opening.pay && `Pay: ${opening.pay}`,
+    ...(opening.whatsOffered ?? []),
+  ].filter(Boolean) as string[];
 
   return (
     <main>
-      <section className="relative overflow-hidden bg-navy-dark pb-0 pt-28">
-        <div className="pointer-events-none absolute -right-4 -top-4 grid grid-cols-6 gap-1.5" aria-hidden="true">
-          {Array.from({ length: 36 }, (_, i) => {
-            const row = Math.floor(i / 6); const col = i % 6;
-            const o = Math.max(0, 1 - (row + (5 - col)) * 0.12) * 0.4;
-            return <span key={i} className="h-3 w-3 rounded-xs bg-white" style={{ opacity: o }} />;
-          })}
-        </div>
+      <PageHero
+        backHref="/careers#openings"
+        backLabel="All Openings"
+        eyebrow={opening.kind}
+        title={opening.title}
+        description={`${employer} \u00b7 ${opening.location}`}
+        actions={[
+          { href: applyHref, label: "Apply Now", variant: "accent" },
+          { href: whatsappHref, label: "Ask on WhatsApp", variant: "secondaryOnDark", target: "_blank", rel: "noopener noreferrer" },
+        ]}
+        rings
+      />
 
-        <div className="relative z-10 mx-auto max-w-(--container-site) px-4 sm:px-8">
-          <Link href="/careers" className="inline-flex items-center gap-1.5 font-body text-xs font-semibold uppercase tracking-widest text-white/50 transition-colors hover:text-white">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
-            All Positions
-          </Link>
-
-          <div className="mt-6 flex flex-col gap-8 pb-12 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className={`rounded-full px-2.5 py-0.5 font-body text-[11px] font-bold uppercase tracking-wide ${deptColors[job.department] ?? "bg-white/10 text-white"}`}>{job.department}</span>
-                <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-body text-[11px] font-medium text-white">{job.type}</span>
-                <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-body text-[11px] font-medium text-white">📍 {job.location}</span>
-              </div>
-              <h1 className="mt-3 font-heading text-[clamp(28px,4vw,48px)] font-extrabold leading-[1.1] text-white">{job.title}</h1>
-              <p className="mt-3 max-w-xl font-body text-sm leading-relaxed text-white/60">{job.description}</p>
-            </div>
-            <div className="flex flex-none flex-wrap gap-3 lg:flex-col lg:items-end">
-              <LinkButton href={applyHref} variant="accent">Apply for this Role</LinkButton>
-              <LinkButton href="/careers" variant="secondaryOnDark">All Positions</LinkButton>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-t-xl border-x border-t border-white/10 bg-white/10 sm:grid-cols-4">
-            {[
-              { label: "Department", value: job.department },
-              { label: "Contract", value: job.type },
-              { label: "Location", value: job.location },
-              { label: "Applications", value: "Open Now" },
-            ].map((s) => (
-              <div key={s.label} className="bg-navy-dark px-5 py-4">
-                <p className="font-body text-[10px] font-semibold uppercase tracking-widest text-white/40">{s.label}</p>
-                <p className="mt-1 font-heading text-sm font-bold text-white">{s.value}</p>
+      {/* Summary box */}
+      <section className="px-[clamp(16px,5vw,64px)] pt-[clamp(32px,5vw,56px)]">
+        <div className="mx-auto max-w-(--container-site)">
+          <Reveal className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-border bg-border sm:grid-cols-4 lg:grid-cols-7">
+            {summaryItems.map((item) => (
+              <div key={item.label} className="bg-white px-4 py-4">
+                <p className="font-body text-[10px] font-semibold uppercase tracking-widest text-muted">{item.label}</p>
+                <p className="mt-1 font-heading text-sm font-bold text-ink">{item.value}</p>
               </div>
             ))}
-          </div>
+          </Reveal>
         </div>
       </section>
 
+      {/* Main content */}
       <section className="px-[clamp(16px,5vw,64px)] py-[clamp(48px,6vw,80px)]">
         <div className="mx-auto max-w-(--container-site)">
           <div className="grid gap-10 lg:grid-cols-[1.3fr_1fr] lg:gap-16">
             <div className="flex flex-col gap-10">
               <Reveal>
-                <h2 className="font-heading text-xl font-bold text-ink">The Position</h2>
-                <p className="mt-4 font-body text-sm leading-relaxed text-muted">{job.body}</p>
+                <div className="flex items-center gap-3">
+                  <span className="inline-flex h-9 w-9 flex-none items-center justify-center rounded-full bg-navy/10 text-navy">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7h18v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7ZM8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18" /></svg>
+                  </span>
+                  <h2 className="font-heading text-xl font-bold text-ink">About the Work</h2>
+                </div>
+                <p className="mt-4 font-body text-sm leading-relaxed text-muted">{opening.aboutWork}</p>
               </Reveal>
-              <Reveal delay={0.1}>
-                <h2 className="font-heading text-xl font-bold text-ink">Key Responsibilities</h2>
-                <ul className="mt-5 flex flex-col gap-2">
-                  {(job.responsibilities ?? []).map((r) => (
-                    <li key={r} className="flex items-start gap-3">
-                      <span className="mt-1.5 h-1.5 w-1.5 flex-none rounded-full bg-orange" />
-                      <span className="font-body text-sm text-ink">{r}</span>
-                    </li>
-                  ))}
-                </ul>
-              </Reveal>
-              <Reveal delay={0.15}>
-                <h2 className="font-heading text-xl font-bold text-ink">Education & Credentials</h2>
-                <ul className="mt-5 flex flex-col gap-2">
-                  {(job.qualifications ?? []).map((q) => (
-                    <li key={q} className="flex items-start gap-3">
-                      <span className="mt-1.5 h-1.5 w-1.5 flex-none rounded-full bg-orange" />
-                      <span className="font-body text-sm text-ink">{q}</span>
-                    </li>
-                  ))}
-                </ul>
-              </Reveal>
-            </div>
 
-            <div className="flex flex-col gap-8">
-              <Reveal>
-                <h2 className="font-heading text-xl font-bold text-ink">Requirements</h2>
-                <ul className="mt-6 flex flex-col gap-2">
-                  {(job.requirements ?? []).map((r) => (
-                    <li key={r} className="flex items-start gap-3 rounded-control bg-surface px-4 py-3">
+              <Reveal delay={0.1}>
+                <div className="flex items-center gap-3">
+                  <span className="inline-flex h-9 w-9 flex-none items-center justify-center rounded-full bg-navy/10 text-navy">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14" /></svg>
+                  </span>
+                  <h2 className="font-heading text-xl font-bold text-ink">What You Will Do</h2>
+                </div>
+                <ul className="mt-5 flex flex-col gap-3">
+                  {(opening.whatYouWillDo ?? []).map((task, i) => (
+                    <li key={task} className="flex items-start gap-3">
+                      <span className="mt-0.5 inline-flex h-5 w-5 flex-none items-center justify-center rounded-full bg-navy font-body text-[10px] font-bold text-white">
+                        {i + 1}
+                      </span>
+                      <span className="font-body text-sm text-ink">{task}</span>
+                    </li>
+                  ))}
+                </ul>
+              </Reveal>
+
+              <Reveal delay={0.15}>
+                <div className="flex items-center gap-3">
+                  <span className="inline-flex h-9 w-9 flex-none items-center justify-center rounded-full bg-navy/10 text-navy">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" /></svg>
+                  </span>
+                  <h2 className="font-heading text-xl font-bold text-ink">What You Need</h2>
+                </div>
+                <ul className="mt-5 flex flex-col gap-2">
+                  {(opening.whatYouNeed ?? []).map((r) => (
+                    <li key={r} className="flex items-start gap-3 rounded-control border border-border/60 px-4 py-3">
                       <svg className="mt-0.5 flex-none text-orange" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
                       <span className="font-body text-sm text-ink">{r}</span>
                     </li>
                   ))}
                 </ul>
               </Reveal>
-              <Reveal delay={0.1}>
-                <div className="rounded-card bg-navy-dark p-6">
-                  <p className="font-heading text-base font-bold text-white">Ready to apply?</p>
-                  <p className="mt-2 font-body text-xs leading-relaxed text-white/60">
-                    Send your CV and a short cover letter to{" "}
-                    <a href={CONTACT.emailHref} className="font-semibold text-orange hover:underline">{CONTACT.email}</a>
-                    {" "}with the subject line <span className="font-semibold text-white/80">&ldquo;Application &ndash; {job.title}&rdquo;</span>.
-                  </p>
-                  <div className="mt-5 flex flex-col gap-3">
-                    <LinkButton href={applyHref} variant="accent" className="w-full">Apply Now</LinkButton>
-                    <LinkButton href="/careers" variant="secondaryOnDark" className="w-full">View All Positions</LinkButton>
-                  </div>
-                </div>
-              </Reveal>
+
+              {(opening.goodToHave ?? []).length > 0 && (
+                <Reveal delay={0.2}>
+                  <h2 className="font-heading text-xl font-bold text-ink">Good to Have</h2>
+                  <p className="mt-1 font-body text-xs text-muted">Not required, but helpful.</p>
+                  <ul className="mt-4 flex flex-col gap-2">
+                    {opening.goodToHave.map((r) => (
+                      <li key={r} className="flex items-start gap-3">
+                        <span className="mt-1.5 h-1.5 w-1.5 flex-none rounded-full bg-muted" />
+                        <span className="font-body text-sm text-muted">{r}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </Reveal>
+              )}
+            </div>
+
+            <div className="lg:sticky lg:top-28 lg:self-start">
+              {offeredItems.length > 0 && (
+                <Reveal className="rounded-card border border-border/60 p-6">
+                  <h2 className="font-heading text-base font-bold text-ink">What&rsquo;s Offered</h2>
+                  <ul className="mt-5 flex flex-col gap-4">
+                    {offeredItems.map((r) => (
+                      <li key={r} className="flex items-center gap-3">
+                        <span className="inline-flex h-7 w-7 flex-none items-center justify-center rounded-full bg-orange/10 text-orange">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                        </span>
+                        <span className="font-body text-sm text-ink">{r}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </Reveal>
+              )}
             </div>
           </div>
         </div>
       </section>
 
+      {/* What happens after you apply */}
+      <section className="relative isolate overflow-hidden bg-navy-dark px-[clamp(16px,5vw,64px)] py-[clamp(48px,6vw,80px)]">
+        <div className="pointer-events-none absolute left-0 top-0 h-full w-full max-w-xl opacity-20" aria-hidden="true">
+          <Image src="/assets/what-we-train-bg.png" alt="" fill className="object-contain object-top-left" />
+        </div>
+        <div className="pointer-events-none absolute bottom-0 right-0 h-full w-full max-w-xl opacity-20" aria-hidden="true">
+          <Image src="/assets/what-we-train-1.png" alt="" fill className="object-contain object-bottom-right" />
+        </div>
+
+        <div className="relative mx-auto max-w-(--container-site)">
+          <Reveal className="mx-auto max-w-2xl text-center">
+            <h2 className="font-heading text-2xl font-extrabold text-white sm:text-3xl">What Happens After You Apply</h2>
+          </Reveal>
+
+          <RevealGroup className="mx-auto mt-10 grid max-w-3xl grid-cols-1 gap-6 sm:grid-cols-3">
+            {afterApplySteps.map((step, i) => (
+              <RevealItem key={step} className="flex flex-col items-center gap-3 text-center">
+                <span className="inline-flex h-9 w-9 flex-none items-center justify-center rounded-full bg-white text-sm font-bold text-navy">
+                  {i + 1}
+                </span>
+                <p className="font-body text-sm leading-relaxed text-on-navy/80">{step}</p>
+              </RevealItem>
+            ))}
+          </RevealGroup>
+        </div>
+      </section>
+
+      {/* Safety note */}
+      <section className="px-[clamp(16px,5vw,64px)] pt-[clamp(32px,5vw,56px)]">
+        <Reveal className="mx-auto flex max-w-(--container-site) items-start gap-3 rounded-card border border-dashed border-border bg-surface p-4">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 flex-none text-navy" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 16v-4M12 8h.01" />
+          </svg>
+          <div className="flex flex-col gap-1">
+            <p className="font-body text-xs leading-relaxed text-ink">
+              NS-VTC never asks you to pay for a job or a referral. If someone does, contact us.
+            </p>
+            <p className="font-body text-xs leading-relaxed text-ink">
+              Applying does not guarantee an interview or a job. The employer makes the final decision.
+            </p>
+          </div>
+        </Reveal>
+      </section>
+
       {others.length > 0 && (
-        <section className="border-t border-border bg-surface px-[clamp(16px,5vw,64px)] py-[clamp(48px,6vw,80px)]">
+        <section className="border-t border-border px-[clamp(16px,5vw,64px)] py-[clamp(48px,6vw,80px)]">
           <div className="mx-auto max-w-(--container-site)">
             <Reveal className="text-center">
-              <h2 className="font-heading text-2xl font-extrabold text-ink sm:text-3xl">Other Open Positions</h2>
+              <h2 className="font-heading text-2xl font-extrabold text-ink sm:text-3xl">Other Openings</h2>
             </Reveal>
-            <RevealGroup className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {others.map((p) => (
+            <RevealGroup className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {others.slice(0, 4).map((p) => (
                 <RevealItem key={p.id}>
-                  <Link href={`/careers/${p.id}`} className="group flex h-full flex-col gap-2 rounded-card bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:bg-navy hover:shadow-md">
-                    <span className={`w-fit rounded-full px-2.5 py-0.5 font-body text-[11px] font-bold uppercase tracking-wide ${deptColors[p.department] ?? "bg-surface text-navy"}`}>{p.department}</span>
-                    <h3 className="font-heading text-sm font-bold text-ink transition-colors group-hover:text-white">{p.title}</h3>
-                    <p className="font-body text-xs leading-relaxed text-muted transition-colors group-hover:text-white/70">📍 {p.location}</p>
-                    <span className="mt-auto font-body text-xs font-semibold text-navy transition-colors group-hover:text-white group-hover:underline">View Role &rarr;</span>
-                  </Link>
+                  <div className="group flex h-full flex-col rounded-card border border-border/60 p-6 transition-all duration-200 hover:-translate-y-1 hover:border-navy/20 hover:shadow-md">
+                    <span className={`w-fit rounded-full px-2.5 py-0.5 font-body text-[11px] font-bold uppercase tracking-wide ${openingKindColors[p.kind] ?? "bg-surface text-muted"}`}>{p.kind}</span>
+                    <h3 className="mt-4 font-heading text-base font-bold text-ink">{p.title}</h3>
+                    <p className="mt-1 font-body text-xs font-semibold text-navy">{p.employer || "Private employer"}</p>
+                    <p className="mt-3 font-body text-xs text-muted">📍 {p.location}</p>
+                    <Link href={`/careers/${p.id}`} className="mt-6 font-body text-xs font-semibold text-navy hover:underline">
+                      View Details &rarr;
+                    </Link>
+                  </div>
                 </RevealItem>
               ))}
             </RevealGroup>

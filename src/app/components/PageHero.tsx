@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { LinkButton } from "./Button";
 
 const patternCells = Array.from({ length: 6 }, (_, row) =>
@@ -25,6 +26,8 @@ type Props = {
   image?: string;
   actions?: Action[];
   rings?: boolean;
+  backHref?: string;
+  backLabel?: string;
 };
 
 const ringSizes = [
@@ -46,6 +49,8 @@ export default function PageHero({
   image,
   actions,
   rings = false,
+  backHref,
+  backLabel,
 }: Props) {
   return (
     <section id={id} className="relative flex min-h-[80vh] w-full scroll-mt-28 items-center overflow-hidden bg-navy-dark sm:min-h-[80vh]">
@@ -107,6 +112,15 @@ export default function PageHero({
       )}
 
       <div className="relative z-10 mx-auto flex w-full max-w-(--container-site) flex-col items-center gap-3 px-4 pb-16 pt-28 text-center sm:px-8">
+        {backHref && (
+          <Link
+            href={backHref}
+            className="mb-2 inline-flex items-center gap-1.5 self-start font-body text-xs font-semibold uppercase tracking-widest text-white/50 transition-colors hover:text-white"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+            {backLabel ?? "Back"}
+          </Link>
+        )}
         {eyebrow && (
           <span className="text-xs font-bold uppercase tracking-widest text-orange">
             {eyebrow}

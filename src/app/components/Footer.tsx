@@ -22,6 +22,13 @@ const ctaContent = {
     primaryLabel: "Request a Quote",
     whatsappMessage: "Hello NS-VTC, I'd like to request training or workers for my team.",
   },
+  hireGraduates: {
+    heading: "Need Skilled Workers?",
+    text: "Tell us the trade, how many workers you need and when they should start. We'll refer NS-VTC graduates who match.",
+    primaryHref: "/hire-graduates/request?need=workers",
+    primaryLabel: "Request Workers",
+    whatsappMessage: "Hello NS-VTC, I'd like to hire skilled graduates for my team.",
+  },
 };
 
 const quickLinks = [
@@ -117,7 +124,11 @@ function FooterColumn({
 export default function Footer() {
   const [year, setYear] = useState<number | null>(null);
   const pathname = usePathname();
-  const cta = pathname?.startsWith("/corporate-training") ? ctaContent.corporateTraining : ctaContent.default;
+  const cta = pathname?.startsWith("/corporate-training")
+    ? ctaContent.corporateTraining
+    : pathname?.startsWith("/hire-graduates")
+      ? ctaContent.hireGraduates
+      : ctaContent.default;
 
   useEffect(() => {
     setYear(new Date().getFullYear());

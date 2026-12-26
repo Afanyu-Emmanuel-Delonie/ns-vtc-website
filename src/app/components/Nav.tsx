@@ -5,6 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import { LinkButton } from "./Button";
+import { CONTACT } from "../constants";
 
 type NavLink = { href: string; label: string; highlight?: boolean };
 type NavGroup = { label: string; href: string; items: NavLink[] };
@@ -68,17 +69,17 @@ const careersEmployerGroups: NavGroup[] = [
     href: "/careers",
     items: [
       { href: "/careers#placement", label: "Job Placement Support" },
-      { href: "/careers#register", label: "Register Your CV" },
+      { href: "/careers#register-cv", label: "Register Your CV" },
       { href: "/careers#openings", label: "Job & Internship Openings" },
       { href: "/careers#stories", label: "Graduate Stories" },
     ],
   },
   {
     label: "For Employers",
-    href: "/corporate-training",
+    href: "/hire-graduates",
     items: [
+      { href: "/hire-graduates", label: "Hire Our Graduates" },
       { href: "/corporate-training#training", label: "Corporate Training" },
-      { href: "/corporate-training#hire", label: "Hire Our Graduates" },
       { href: "/corporate-training#partner", label: "Partner With Us" },
       { href: "/corporate-training#request", label: "Request a Quote" },
     ],
@@ -95,7 +96,7 @@ const links: NavItem[] = [
   },
   {
     href: "/careers",
-    label: "Careers & Employers",
+    label: "Careers",
     groups: careersEmployerGroups,
     image: {
       src: "/assets/about1.png",
@@ -108,7 +109,7 @@ const links: NavItem[] = [
 ];
 
 const darkHeroRoutes = ["/", "/about", "/admissions"];
-const darkHeroPrefixes = ["/programs", "/corporate-training", "/careers", "/blog"];
+const darkHeroPrefixes = ["/programs", "/corporate-training", "/careers", "/hire-graduates", "/blog"];
 
 export default function Nav() {
   const rawPathname = usePathname();
@@ -160,6 +161,38 @@ export default function Nav() {
         transparent ? "bg-transparent" : "border-b border-border bg-white shadow-sm"
       }`}
     >
+      <div className="hidden h-8 w-full bg-navy-dark sm:block">
+        <div className="mx-auto flex h-full w-full max-w-(--container-site) items-center justify-between px-4 text-[11px] text-white/70 sm:px-8">
+          <span className="font-body">Reg. No. 0558/RTB/2026</span>
+          <div className="flex items-center gap-4">
+            <a href={CONTACT.primaryPhoneHref} className="flex items-center gap-1.5 font-body transition-colors hover:text-white">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92Z" />
+              </svg>
+              {CONTACT.primaryPhone}
+            </a>
+            <a
+              href={`https://wa.me/${CONTACT.whatsappNumber}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 font-body transition-colors hover:text-white"
+            >
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+              </svg>
+              WhatsApp
+            </a>
+            <a href={CONTACT.emailHref} className="flex items-center gap-1.5 font-body transition-colors hover:text-white">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="2" y="4" width="20" height="16" rx="2" />
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+              </svg>
+              {CONTACT.email}
+            </a>
+          </div>
+        </div>
+      </div>
+
       <div className="mx-auto flex h-20 w-full max-w-(--container-site) items-center justify-between px-4 sm:px-8">
         <Link href="/" className="flex items-center">
           <Image
