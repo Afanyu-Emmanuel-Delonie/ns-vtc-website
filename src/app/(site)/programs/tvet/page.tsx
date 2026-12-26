@@ -178,7 +178,7 @@ export default function TvetPage() {
         </div>
       </section>
 
-      <AdmissionSections applyHref="/register" applyLabel="Enroll Now" showEyebrows={false} />
+      <AdmissionSections applyHref="/register" applyLabel="Enroll Now" />
 
       <FAQ items={tvetFaqs} contactHref="/#contact" />
     </main>
