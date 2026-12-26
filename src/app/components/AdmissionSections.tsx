@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import Reveal from "./Reveal";
@@ -117,34 +117,170 @@ const requirementTabs = [
   },
 ];
 
-type FeeRow = { course: string; duration: string; registerLabel: string };
+type FeeRow = { course: string; duration: string; registerLabel: string; fee: string };
 
 const feeGroups: { label: string; rows: FeeRow[] }[] = [
   {
     label: "VTC Trades",
     rows: [
-      { course: "Tailoring", duration: "6 Months", registerLabel: "Tailoring (6 Months)" },
-      { course: "Welding", duration: "6 Months", registerLabel: "Welding (6 Months)" },
-      { course: "Masonry", duration: "3 Months", registerLabel: "Masonry (3 Months)" },
-      { course: "Health & Safety (HSE)", duration: "3 Months", registerLabel: "HSE Training (3 Months)" },
-      { course: "Carpentry", duration: "Depends on the intake", registerLabel: "Carpentry" },
+      { course: "Tailoring", duration: "6 Months", registerLabel: "Tailoring (6 Months)", fee: "180,000 RWF" },
+      { course: "Welding", duration: "6 Months", registerLabel: "Welding (6 Months)", fee: "220,000 RWF" },
+      { course: "Masonry", duration: "3 Months", registerLabel: "Masonry (3 Months)", fee: "120,000 RWF" },
+      { course: "Health & Safety (HSE)", duration: "3 Months", registerLabel: "HSE Training (3 Months)", fee: "100,000 RWF" },
+      { course: "Carpentry", duration: "Depends on the intake", registerLabel: "Carpentry", fee: "150,000 RWF" },
     ],
   },
   {
     label: "Recap Short Courses",
     rows: [
-      { course: "Scaffolding", duration: "Depends on the intake", registerLabel: "Scaffolding" },
-      { course: "Steel Fixing", duration: "Depends on the intake", registerLabel: "Steel Fixing" },
-      { course: "Painting", duration: "Depends on the intake", registerLabel: "Painting" },
+      { course: "Scaffolding", duration: "Depends on the intake", registerLabel: "Scaffolding", fee: "90,000 RWF" },
+      { course: "Steel Fixing", duration: "Depends on the intake", registerLabel: "Steel Fixing", fee: "90,000 RWF" },
+      { course: "Painting", duration: "Depends on the intake", registerLabel: "Painting", fee: "80,000 RWF" },
     ],
   },
 ];
 
-type Props = { applyHref?: string; applyLabel?: string; showEyebrows?: boolean };
+type IntakeCourseType = "vtc" | "recap";
 
-export default function AdmissionSections({ applyHref = "/register", applyLabel = "Apply Now", showEyebrows = true }: Props) {
+type Intake = {
+  id: string;
+  courses: string[];
+  courseType: IntakeCourseType;
+  startDate: string;
+  closeDate: string;
+  full?: boolean;
+};
+
+// Placeholder dates — replace with real intake schedule once confirmed.
+const intakes: Intake[] = [
+  { id: "2027-01", courses: ["Tailoring", "Welding"], courseType: "vtc", startDate: "2027-01-12", closeDate: "2027-01-02" },
+  { id: "2027-03", courses: ["Masonry", "Health & Safety (HSE)"], courseType: "vtc", startDate: "2027-03-02", closeDate: "2027-02-20" },
+  { id: "2027-05", courses: ["Scaffolding", "Steel Fixing", "Painting"], courseType: "recap", startDate: "2027-05-05", closeDate: "2027-04-25" },
+  { id: "2027-07", courses: ["Welding"], courseType: "vtc", startDate: "2027-07-06", closeDate: "2027-06-25", full: true },
+];
+
+type IntakeStatus = "open" | "closing-soon" | "full" | "hidden";
+
+function getIntakeStatus(intake: Intake, now: Date): IntakeStatus {
+  if (intake.full) return "full";
+  const closeDate = new Date(intake.closeDate);
+  if (closeDate < now) return "hidden";
+  const daysUntilClose = Math.ceil((closeDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+  return daysUntilClose <= 7 ? "closing-soon" : "open";
+}
+
+function formatMonthYear(dateStr: string) {
+  return new Date(dateStr).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+}
+
+function formatDayDate(dateStr: string) {
+  return new Date(dateStr).toLocaleDateString("en-US", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+}
+
+const intakeStatusLabel: Record<Exclude<IntakeStatus, "hidden">, string> = {
+  open: "Open",
+  "closing-soon": "Closing Soon",
+  full: "Full",
+};
+
+const intakeStatusStyle: Record<Exclude<IntakeStatus, "hidden">, string> = {
+  open: "bg-navy/10 text-navy",
+  "closing-soon": "bg-orange/10 text-orange",
+  full: "bg-surface text-muted",
+};
+
+function IntakeRow({
+  intake,
+  status,
+  applyHref,
+}: {
+  intake: Intake;
+  status: Exclude<IntakeStatus, "hidden">;
+  applyHref: string;
+}) {
+  const monthYear = formatMonthYear(intake.startDate);
+
+  return (
+    <div className={`grid grid-cols-[auto_1fr_auto] items-center gap-4 border-b border-border py-4 last:border-0 sm:grid-cols-[80px_1fr_1fr_auto_auto] sm:gap-6 ${
+      status === "full" ? "opacity-50" : ""
+    }`}>
+      {/* Date */}
+      <div className={`flex h-14 w-14 flex-none flex-col items-center justify-center rounded-xl sm:h-[60px] sm:w-[60px] ${
+        status === "full" ? "bg-surface" : "bg-navy"
+      }`}>
+        <span className={`font-heading text-xl font-extrabold leading-none ${
+          status === "full" ? "text-muted" : "text-white"
+        }`}>
+          {new Date(intake.startDate).toLocaleDateString("en-US", { day: "numeric" })}
+        </span>
+        <span className={`font-body text-[9px] font-bold uppercase tracking-wide ${
+          status === "full" ? "text-muted" : "text-white/60"
+        }`}>
+          {new Date(intake.startDate).toLocaleDateString("en-US", { month: "short", year: "2-digit" })}
+        </span>
+      </div>
+
+      {/* Courses */}
+      <div className="flex flex-wrap gap-1.5">
+        {intake.courses.map((c) => (
+          <span key={c} className="rounded-full border border-border bg-surface px-2.5 py-0.5 font-body text-xs font-medium text-ink">
+            {c}
+          </span>
+        ))}
+      </div>
+
+      {/* Deadline — hidden on mobile */}
+      <div className="hidden sm:block">
+        <p className="font-body text-[10px] font-semibold uppercase tracking-widest text-muted">Apply by</p>
+        <p className="mt-0.5 font-body text-sm font-medium text-ink">{formatDayDate(intake.closeDate)}</p>
+      </div>
+
+      {/* Status badge */}
+      <span className={`hidden flex-none items-center rounded-full px-2.5 py-1 font-body text-[10px] font-bold uppercase tracking-widest sm:inline-flex ${
+        intakeStatusStyle[status]
+      }`}>
+        {intakeStatusLabel[status]}
+      </span>
+
+      {/* CTA */}
+      <div className="col-span-1 flex-none sm:col-span-1">
+        {status === "full" ? (
+          <LinkButton
+            href={`https://wa.me/${CONTACT.whatsappNumber}?text=${encodeURIComponent(
+              `Hello NS-VTC, the ${monthYear} intake is full. Can you tell me about the next one?`,
+            )}`}
+            variant="secondary"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Ask About Next
+          </LinkButton>
+        ) : (
+          <LinkButton href={`${applyHref}?intake=${intake.id}`} variant="accent">
+            Apply Now
+          </LinkButton>
+        )}
+      </div>
+    </div>
+  );
+}
+
+type Props = { applyHref?: string; applyLabel?: string };
+
+export default function AdmissionSections({ applyHref = "/register", applyLabel = "Apply Now" }: Props) {
   const [activeTab, setActiveTab] = useState<(typeof requirementTabs)[number]["key"]>("vtc");
   const currentTab = requirementTabs.find((t) => t.key === activeTab) ?? requirementTabs[0];
+
+  const [intakeFilter, setIntakeFilter] = useState<"all" | IntakeCourseType>("all");
+
+  const now = new Date();
+  const visibleIntakes = intakes
+    .map((intake) => ({ intake, status: getIntakeStatus(intake, now) }))
+    .filter((entry): entry is { intake: Intake; status: Exclude<IntakeStatus, "hidden"> } => entry.status !== "hidden")
+    .sort((a, b) => new Date(a.intake.startDate).getTime() - new Date(b.intake.startDate).getTime());
+
+  const showIntakeFilters = visibleIntakes.length > 4;
+  const filteredIntakes = intakeFilter === "all" ? visibleIntakes : visibleIntakes.filter((entry) => entry.intake.courseType === intakeFilter);
 
   return (
     <>
@@ -153,7 +289,6 @@ export default function AdmissionSections({ applyHref = "/register", applyLabel 
         <div className="mx-auto grid max-w-(--container-site) gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
           <div className="lg:sticky lg:top-28 lg:self-start">
             <Reveal>
-              {showEyebrows && <span className="text-xs font-bold uppercase tracking-widest text-orange">How It Works</span>}
               <h2 className="mt-2 font-heading text-[clamp(28px,3.4vw,40px)] font-extrabold leading-[1.15] text-ink">
                 How to Apply
               </h2>
@@ -189,10 +324,9 @@ export default function AdmissionSections({ applyHref = "/register", applyLabel 
       </section>
 
       {/* What You Need to Apply */}
-      <section className="bg-white py-[clamp(48px,6vw,80px)]">
+      <section id="requirements" className="scroll-mt-28 bg-white py-[clamp(48px,6vw,80px)]">
         <div className="mx-auto max-w-(--container-site) px-[clamp(16px,5vw,64px)]">
           <Reveal className="mx-auto max-w-2xl text-center">
-            {showEyebrows && <span className="text-xs font-bold uppercase tracking-widest text-orange">Before You Apply</span>}
             <h2 className="mt-2 font-heading text-[clamp(28px,3.4vw,40px)] font-extrabold leading-[1.15] text-ink">
               What You Need to Apply
             </h2>
@@ -231,7 +365,7 @@ export default function AdmissionSections({ applyHref = "/register", applyLabel 
                   </span>
                   <div className="pt-1">
                     <p className="font-heading text-[15px] font-bold text-ink">{req.label}</p>
-                    <p className="mt-1 font-body text-xs leading-relaxed text-muted">{req.value}</p>
+                    <div className="mt-1 font-body text-xs leading-relaxed text-muted">{req.value}</div>
                   </div>
                 </RevealItem>
               ))}
@@ -272,7 +406,6 @@ export default function AdmissionSections({ applyHref = "/register", applyLabel 
       <section className="bg-white px-[clamp(16px,5vw,64px)] py-[clamp(48px,6vw,80px)]">
         <div className="mx-auto max-w-(--container-site)">
           <Reveal className="mx-auto max-w-2xl text-center">
-            {showEyebrows && <span className="text-xs font-bold uppercase tracking-widest text-orange">Costs</span>}
             <h2 className="mt-2 font-heading text-[clamp(28px,3.4vw,40px)] font-extrabold leading-[1.15] text-ink">
               Training Fees
             </h2>
@@ -281,37 +414,120 @@ export default function AdmissionSections({ applyHref = "/register", applyLabel 
             </p>
           </Reveal>
 
-          <div className="mx-auto mt-10 max-w-3xl rounded-3xl border border-border bg-surface p-6 sm:p-8">
-            {feeGroups.map((group, groupIndex) => (
-              <div key={group.label} className={groupIndex > 0 ? "mt-8" : ""}>
-                <p className="font-body text-xs font-bold uppercase tracking-widest text-navy">{group.label}</p>
-                <div className="mt-3 divide-y divide-border">
-                  {group.rows.map((row) => (
-                    <div key={row.course} className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
-                      <div>
-                        <p className="font-heading text-[15px] font-bold text-ink">{row.course}</p>
-                        <p className="mt-0.5 font-body text-xs text-muted">{row.duration}</p>
-                      </div>
-                      <div className="flex items-center justify-between gap-6 sm:justify-end">
-                        <span className="font-heading text-sm font-bold text-todo">TBC</span>
-                        <Link
-                          href={`/register?course=${encodeURIComponent(row.registerLabel)}`}
-                          className="font-body text-xs font-semibold text-navy transition-colors hover:text-orange"
-                        >
-                          Apply →
-                        </Link>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
+          <div className="mx-auto mt-10 max-w-3xl overflow-x-auto">
+            <table className="w-full border-collapse">
+              <thead>
+                <tr className="border-b border-border">
+                  <th className="py-3 text-left font-body text-xs font-bold uppercase tracking-widest text-muted">Course</th>
+                  <th className="py-3 text-left font-body text-xs font-bold uppercase tracking-widest text-muted">Duration</th>
+                  <th className="py-3 text-left font-body text-xs font-bold uppercase tracking-widest text-muted">Fee</th>
+                  <th className="py-3 text-right font-body text-xs font-bold uppercase tracking-widest text-muted">
+                    <span className="sr-only">Apply</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {feeGroups.map((group) => (
+                  <Fragment key={group.label}>
+                    <tr>
+                      <td colSpan={4} className="pb-2 pt-6 font-body text-xs font-bold uppercase tracking-widest text-navy first:pt-4">
+                        {group.label}
+                      </td>
+                    </tr>
+                    {group.rows.map((row) => (
+                      <tr key={row.course} className="border-b border-border">
+                        <td className="py-4 font-heading text-[15px] font-bold text-ink">{row.course}</td>
+                        <td className="py-4 font-body text-xs text-muted">{row.duration}</td>
+                        <td className="py-4 font-heading text-sm font-bold text-todo">{row.fee}</td>
+                        <td className="py-4 text-right">
+                          <Link
+                            href={`/register?course=${encodeURIComponent(row.registerLabel)}`}
+                            className="font-body text-xs font-semibold text-navy transition-colors hover:text-orange"
+                          >
+                            Apply →
+                          </Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </Fragment>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       </section>
 
+      {/* Upcoming Intakes */}
+      <section id="intakes" className="scroll-mt-28 bg-surface px-[clamp(16px,5vw,64px)] py-[clamp(48px,6vw,80px)]">
+        <div className="mx-auto max-w-(--container-site)">
+          <Reveal className="mx-auto max-w-2xl text-center">
+            <h2 className="mt-2 font-heading text-[clamp(28px,3.4vw,40px)] font-extrabold leading-[1.15] text-ink">
+              Upcoming Intakes
+            </h2>
+            <p className="mt-4 font-body text-[15px] leading-[1.6] text-muted">
+              Choose a start date and apply before the closing date.
+            </p>
+          </Reveal>
+
+          {filteredIntakes.length > 0 ? (
+            <div className="mt-10">
+              {showIntakeFilters && (
+                <div className="mb-8 flex flex-wrap justify-center gap-2" role="tablist" aria-label="Intake course types">
+                  {(
+                    [
+                      { key: "all" as const, label: "All" },
+                      { key: "vtc" as const, label: "VTC Trades" },
+                      { key: "recap" as const, label: "Recap Short Courses" },
+                    ]
+                  ).map((filter) => (
+                    <button
+                      key={filter.key}
+                      type="button"
+                      role="tab"
+                      aria-selected={intakeFilter === filter.key}
+                      onClick={() => setIntakeFilter(filter.key)}
+                      className={`rounded-full px-5 py-2.5 font-body text-sm font-semibold transition-colors ${
+                        intakeFilter === filter.key ? "bg-navy text-white" : "bg-white text-muted hover:text-ink"
+                      }`}
+                    >
+                      {filter.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div className="overflow-hidden rounded-card border border-border bg-white">
+                <div className="flex flex-col px-6">
+                  {filteredIntakes.map(({ intake, status }) => (
+                    <IntakeRow key={intake.id} intake={intake} status={status} applyHref={applyHref} />
+                  ))}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="mx-auto mt-10 max-w-xl rounded-3xl border border-border bg-white p-8 text-center sm:p-10">
+              <h3 className="font-heading text-xl font-extrabold text-ink sm:text-2xl">Next intake dates coming soon</h3>
+              <p className="mx-auto mt-3 max-w-md font-body text-sm leading-relaxed text-muted">
+                You can apply now, and Admissions will contact you when the next intake is confirmed.
+              </p>
+              <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                <LinkButton href={applyHref} variant="accent">{applyLabel}</LinkButton>
+                <LinkButton
+                  href={`https://wa.me/${CONTACT.whatsappNumber}?text=${encodeURIComponent("Hello NS-VTC, when is the next intake?")}`}
+                  variant="secondary"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Ask on WhatsApp
+                </LinkButton>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
       {/* Accommodation & Location */}
-      <section className="bg-white px-[clamp(16px,5vw,64px)] py-[clamp(48px,6vw,80px)]">
+      <section id="accommodation" className="scroll-mt-28 bg-white px-[clamp(16px,5vw,64px)] py-[clamp(48px,6vw,80px)]">
         <div className="mx-auto max-w-(--container-site)">
           <div className="grid gap-6 sm:grid-cols-2">
             <Reveal>

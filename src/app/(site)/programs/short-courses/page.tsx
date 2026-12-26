@@ -167,7 +167,7 @@ export default function ShortCoursesPage() {
         </div>
       </section>
 
-      <AdmissionSections applyHref="/register" applyLabel="Apply Now" showEyebrows={false} />
+      <AdmissionSections applyHref="/register" applyLabel="Apply Now" />
 
       <FAQ items={shortCoursesFaqs} contactHref="/#contact" />
     </main>

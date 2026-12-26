@@ -289,6 +289,43 @@ export const shortCoursesFaqs = [
 ];
 
 // ---------------------------------------------------------------------------
+// Admissions (/admissions)
+// ---------------------------------------------------------------------------
+
+export const admissionsFaqs = [
+  {
+    question: "How do I apply to NS-VTC?",
+    answer:
+      "Fill in the online application form with your details and documents. We give you a reference number on screen and by email, then Admissions contacts you to confirm your place and next steps.",
+  },
+  {
+    question: "What documents do I need to apply?",
+    answer:
+      "A copy of your ID (National ID, passport or refugee ID), a recent passport-size photo, and your certificates if you have any. Clear phone photos are fine.",
+  },
+  {
+    question: "When do I pay the training fee?",
+    answer:
+      "Admissions will confirm the fee for your course and the payment process once your application is reviewed and your place is confirmed.",
+  },
+  {
+    question: "What if the intake I want is full?",
+    answer:
+      "Message us on WhatsApp and Admissions will tell you about the next available intake for that course.",
+  },
+  {
+    question: "Is accommodation available while I train?",
+    answer:
+      "Yes. Accommodation is available for both male and female trainees. Contact us to confirm availability and any associated costs before your intake date.",
+  },
+  {
+    question: "Can I apply if there's no intake date listed yet?",
+    answer:
+      "Yes. You can apply now and Admissions will contact you as soon as the next intake is confirmed.",
+  },
+];
+
+// ---------------------------------------------------------------------------
 // HSE Training (/programs/hse)
 // ---------------------------------------------------------------------------
 

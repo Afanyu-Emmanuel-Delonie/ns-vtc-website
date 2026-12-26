@@ -13,7 +13,7 @@ export default function FAQ({ items = defaultFaqs, contactHref = "#contact" }: P
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section className="border-t border-border px-[clamp(16px,5vw,64px)] py-[clamp(48px,6vw,80px)]">
+    <section id="faq" className="scroll-mt-28 border-t border-border px-[clamp(16px,5vw,64px)] py-[clamp(48px,6vw,80px)]">
       <div className="mx-auto grid max-w-(--container-site) gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <h2 className="font-heading text-[clamp(28px,3.4vw,40px)] font-extrabold leading-[1.15] text-ink">

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import PageHero from "../../components/PageHero";
 import AdmissionSections from "../../components/AdmissionSections";
-import { CONTACT } from "../../constants";
+import FAQ from "../../components/FAQ";
+import { CONTACT, admissionsFaqs } from "../../constants";
 
 export const metadata: Metadata = {
   title: "Admissions",
@@ -34,6 +35,7 @@ export default function AdmissionsPage() {
         rings
       />
       <AdmissionSections applyHref="/register" applyLabel="Apply Now" />
+      <FAQ items={admissionsFaqs} contactHref="/#contact" />
     </main>
   );
 }
