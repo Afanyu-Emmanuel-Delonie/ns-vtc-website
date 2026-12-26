@@ -288,6 +288,61 @@ export const shortCoursesFaqs = [
   },
 ];
 
+export const careersFaqs = [
+  {
+    question: "How do I apply for a job or internship?",
+    answer:
+      "Register your CV on this page. We compare your skills with requests from employers, and if there's a good match, we contact you and share your profile with the employer.",
+  },
+  {
+    question: "Do I have to pay to apply or to get a referral?",
+    answer:
+      "No. NS-VTC never asks you to pay for a job or a referral. If someone asks you to pay, contact us immediately.",
+  },
+  {
+    question: "Does applying guarantee me a job or an interview?",
+    answer:
+      "No. We provide support and referrals, but employment is not guaranteed. The employer makes the final hiring decision.",
+  },
+  {
+    question: "Who posts the jobs and internships?",
+    answer:
+      "Openings are shared by employers and partner companies we work with, and reviewed by our Career Office before they're published.",
+  },
+  {
+    question: "Can I apply if I didn't train at NS-VTC?",
+    answer:
+      "Our Career Office supports NS-VTC graduates first. If you trained elsewhere, contact us and we'll let you know if we can help with a specific opening.",
+  },
+];
+
+export const hireGraduatesFaqs = [
+  {
+    question: "Does it cost anything?",
+    answer: "Our referral service is free. If there's ever a fee, we'll tell you upfront before you commit.",
+  },
+  {
+    question: "How quickly will you reply?",
+    answer: "We reply within 2 working days.",
+  },
+  {
+    question: "Can I request more than one trade?",
+    answer: "Yes. Choose all the trades you need in one form and add the number of workers for each.",
+  },
+  {
+    question: "Can I check a worker's skills first?",
+    answer: "Yes. You interview the candidates, and you can ask for a practical test before you decide.",
+  },
+  {
+    question: "Who employs the worker?",
+    answer: "You do. You agree the contract, pay and working conditions directly with them.",
+  },
+  {
+    question: "What if a worker isn't suitable?",
+    answer: "Tell us what happened. We'll check whether another graduate matches.",
+  },
+];
+
 // ---------------------------------------------------------------------------
 // Admissions (/admissions)
 // ---------------------------------------------------------------------------
@@ -530,11 +585,9 @@ export const openPositions: JobPosting[] = [
   },
 ];
 
-export const deptColors: Record<string, string> = {
-  TVET: "bg-navy/10 text-navy",
-  HSE: "bg-orange/10 text-orange",
-  Corporate: "bg-emerald-100 text-emerald-700",
-  Administration: "bg-purple-100 text-purple-700",
+export const openingKindColors: Record<string, string> = {
+  Job: "bg-navy/10 text-navy",
+  Internship: "bg-orange/10 text-orange",
 };
 
 export function getPosition(slug: string) {
