@@ -69,7 +69,7 @@ const careersEmployerGroups: NavGroup[] = [
     href: "/careers",
     items: [
       { href: "/careers#placement", label: "Job Placement Support" },
-      { href: "/careers#register-cv", label: "Register Your CV" },
+      { href: "/careers/register", label: "Register Your CV" },
       { href: "/careers#openings", label: "Job & Internship Openings" },
       { href: "/careers#stories", label: "Graduate Stories" },
     ],
@@ -79,8 +79,8 @@ const careersEmployerGroups: NavGroup[] = [
     href: "/hire-graduates",
     items: [
       { href: "/hire-graduates", label: "Hire Our Graduates" },
-      { href: "/corporate-training#training", label: "Corporate Training" },
-      { href: "/corporate-training#partner", label: "Partner With Us" },
+      { href: "/corporate-training", label: "Corporate Training" },
+      { href: "/hire-graduates#partner", label: "Partner With Us" },
       { href: "/corporate-training#request", label: "Request a Quote" },
     ],
   },
@@ -109,7 +109,7 @@ const links: NavItem[] = [
 ];
 
 const darkHeroRoutes = ["/", "/about", "/admissions"];
-const darkHeroPrefixes = ["/programs", "/corporate-training", "/careers", "/hire-graduates", "/blog"];
+const darkHeroPrefixes = ["/programs", "/corporate-training", "/careers", "/hire-graduates", "/blog", "/contact"];
 
 export default function Nav() {
   const rawPathname = usePathname();

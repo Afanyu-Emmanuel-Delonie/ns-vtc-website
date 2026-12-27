@@ -60,11 +60,8 @@ export default function WhyChooseUs() {
           transition={{ duration: 0.5 }}
           className="lg:sticky lg:top-28 lg:self-start"
         >
-          <p className="font-body text-xs font-semibold uppercase tracking-widest text-orange">
-            Why NS-VTC
-          </p>
-          <h2 className="mt-3 font-heading text-[clamp(28px,3.4vw,40px)] font-extrabold leading-[1.15] text-white">
-            A Place Built For Your Growth
+          <h2 className="font-heading text-[clamp(28px,3.4vw,40px)] font-extrabold leading-[1.15] text-white">
+            Why Choose NS-VTC
           </h2>
           <p className="mt-4 max-w-sm font-body text-sm leading-relaxed text-on-navy/70">
             From hands-on training to a safe, supportive campus, every part of NS-VTC is designed to get you job-ready.

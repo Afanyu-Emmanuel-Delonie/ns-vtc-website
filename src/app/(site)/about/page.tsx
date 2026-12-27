@@ -24,7 +24,7 @@ export default function AboutPage() {
         description="A vocational training institution in Rilima Sector, Bugesera District, committed to equipping individuals with practical trade skills and workplace safety knowledge that lead to real employment and self-reliance."
         actions={[
           { href: "/programs", label: "Explore Programs", variant: "secondaryOnDark" },
-          { href: "/#contact", label: "Get in Touch", variant: "accent" },
+          { href: "/contact", label: "Get in Touch", variant: "accent" },
         ]}
       />
       <WhoWeAre />

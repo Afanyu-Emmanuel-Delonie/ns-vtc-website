@@ -8,7 +8,6 @@ import WhyChooseUs from "../components/WhyChooseUs";
 import TrainingToWork from "../components/TrainingToWork";
 import ForCompanies from "../components/ForCompanies";
 import GraduateStories from "../components/GraduateStories";
-import Contact from "../components/Contact";
 import FAQ from "../components/FAQ";
 import Reveal from "../components/Reveal";
 import RevealGroup from "../components/RevealGroup";
@@ -35,6 +34,10 @@ const faqJsonLd = {
 };
 
 export default function Home() {
+  const latestPosts = [...blogPosts]
+    .sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
+    .slice(0, 3);
+
   return (
     <main>
       <script
@@ -49,19 +52,20 @@ export default function Home() {
       <TrainingToWork />
       <ForCompanies />
       <GraduateStories />
-      <Contact />
       <FAQ />
 
       {/* From Our Blog */}
       <section className="border-t border-border px-[clamp(16px,5vw,64px)] py-[clamp(48px,6vw,80px)]">
         <div className="mx-auto max-w-(--container-site)">
-          <Reveal>
-            <span className="text-xs font-bold uppercase tracking-widest text-orange">From the Blog</span>
-            <h2 className="mt-1 font-heading text-2xl font-extrabold text-ink sm:text-3xl">Guides &amp; Resources</h2>
+          <Reveal className="flex flex-wrap items-end justify-between gap-4">
+            <h2 className="font-heading text-2xl font-extrabold text-ink sm:text-3xl">Guides &amp; Resources</h2>
+            <Link href="/blog" className="font-body text-sm font-semibold text-navy hover:underline">
+              See All &rarr;
+            </Link>
           </Reveal>
 
           <RevealGroup className="mt-8 grid grid-cols-1 gap-px overflow-hidden rounded-card border border-border bg-border sm:grid-cols-3">
-            {blogPosts.map((post) => (
+            {latestPosts.map((post) => (
               <RevealItem key={post.slug}>
                 <Link
                   href={`/blog/${post.slug}`}

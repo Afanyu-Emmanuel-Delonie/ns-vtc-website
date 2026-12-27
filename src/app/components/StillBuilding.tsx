@@ -21,7 +21,7 @@ export default function StillBuilding({ page }: { page: string }) {
         </p>
         <div className="mt-2 flex flex-col gap-3 sm:flex-row">
           <LinkButton href="/" variant="primary">Back to Home</LinkButton>
-          <LinkButton href="/#contact" variant="secondaryOnDark">Contact Us</LinkButton>
+          <LinkButton href="/contact" variant="secondaryOnDark">Contact Us</LinkButton>
         </div>
       </div>
     </main>

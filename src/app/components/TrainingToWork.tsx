@@ -87,7 +87,7 @@ export default function TrainingToWork() {
         </RevealGroup>
 
         <Reveal delay={0.1} className="mt-14 flex justify-center">
-          <LinkButton href="/#contact" variant="accent">
+          <LinkButton href="/contact" variant="accent">
             Register Your CV
           </LinkButton>
         </Reveal>

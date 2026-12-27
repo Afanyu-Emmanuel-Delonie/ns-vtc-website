@@ -54,7 +54,7 @@ export default function ShortCoursesPage() {
         description="Prove the skills you already have with a recognised certificate."
         actions={[
           { href: "/register", label: "Apply Now", variant: "accent" },
-          { href: "/#contact", label: "Ask a Question", variant: "secondaryOnDark" },
+          { href: "/contact", label: "Ask a Question", variant: "secondaryOnDark" },
         ]}
         rings
       />
@@ -169,7 +169,7 @@ export default function ShortCoursesPage() {
 
       <AdmissionSections applyHref="/register" applyLabel="Apply Now" />
 
-      <FAQ items={shortCoursesFaqs} contactHref="/#contact" />
+      <FAQ items={shortCoursesFaqs} contactHref="/contact" />
     </main>
   );
 }

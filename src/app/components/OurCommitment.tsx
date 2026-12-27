@@ -35,7 +35,7 @@ export default function OurCommitment() {
             the skills we build.
           </p>
           <div className="mt-6">
-            <LinkButton href="/#contact" variant="secondaryOnDark">
+            <LinkButton href="/contact" variant="secondaryOnDark">
               Partner With Us
             </LinkButton>
           </div>

@@ -34,7 +34,7 @@ export default function Hero() {
         initial="hidden"
         animate="show"
         variants={container}
-        className="relative z-10 mx-auto flex w-full max-w-(--container-site) flex-col items-center justify-center gap-6 px-4 text-center sm:px-8"
+        className="relative z-10 mx-auto mt-16 flex w-full max-w-(--container-site) flex-col items-center justify-center gap-6 px-4 text-center sm:px-8"
       >
         <motion.h1
           variants={item}

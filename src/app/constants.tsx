@@ -593,3 +593,18 @@ export const openingKindColors: Record<string, string> = {
 export function getPosition(slug: string) {
   return openPositions.find((p) => p.slug === slug);
 }
+
+// ---------------------------------------------------------------------------
+// Trades (used by /hire-graduates and the request/registration forms)
+// ---------------------------------------------------------------------------
+
+export const TRADE_OPTIONS = [
+  { slug: "masonry", label: "Masonry" },
+  { slug: "steel-fixing", label: "Steel Fixing" },
+  { slug: "scaffolding", label: "Scaffolding" },
+  { slug: "welding", label: "Welding" },
+  { slug: "carpentry", label: "Carpentry" },
+  { slug: "painting", label: "Painting" },
+  { slug: "tailoring", label: "Tailoring" },
+  { slug: "hse", label: "Health & Safety (HSE)" },
+] as const;

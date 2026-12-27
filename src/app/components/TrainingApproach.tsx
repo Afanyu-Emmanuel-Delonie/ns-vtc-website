@@ -58,7 +58,7 @@ export default function TrainingApproach() {
             Every NS-VTC program follows the same proven path from classroom fundamentals to real, career-ready skills.
           </p>
           <div className="mt-8">
-            <LinkButton href="/#contact" variant="accent">
+            <LinkButton href="/contact" variant="accent">
               Get Started
             </LinkButton>
           </div>

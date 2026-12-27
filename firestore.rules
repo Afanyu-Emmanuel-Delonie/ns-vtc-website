@@ -36,6 +36,68 @@ service cloud.firestore {
       allow read, update, delete: if isSignedIn();
     }
 
+    // Hire requests: anyone can submit via /hire-graduates/request,
+    // only signed-in admins can read/manage them.
+    match /hireRequests/{requestId} {
+      allow create: if request.resource.data.organisationName is string
+        && request.resource.data.contactPerson is string
+        && request.resource.data.phone is string
+        && request.resource.data.email is string
+        && request.resource.data.need in ["workers", "interns", "partnership"];
+      allow read, update, delete: if isSignedIn();
+    }
+
+    // CV registrations: anyone can submit via /careers/register,
+    // only signed-in admins can read/manage them.
+    match /cvRegistrations/{registrationId} {
+      allow create: if request.resource.data.fullName is string
+        && request.resource.data.phone is string
+        && request.resource.data.district is string
+        && request.resource.data.trade is string;
+      allow read, update, delete: if isSignedIn();
+    }
+
+    // Courses: public read (will power /programs/[slug] once wired up),
+    // writes restricted to signed-in admins (src/app/admin/courses).
+    match /courses/{courseId} {
+      allow read: if true;
+      allow create: if isSignedIn()
+        && request.resource.data.title is string
+        && request.resource.data.slug is string
+        && request.resource.data.status in ["draft", "published"];
+      allow update, delete: if isSignedIn();
+    }
+
+    // Blog posts: public read (powers /blog, /blog/[slug]),
+    // writes restricted to signed-in admins (src/app/admin/blog).
+    match /blogPosts/{postId} {
+      allow read: if true;
+      allow create: if isSignedIn()
+        && request.resource.data.title is string
+        && request.resource.data.slug is string
+        && request.resource.data.status in ["draft", "published"];
+      allow update, delete: if isSignedIn();
+    }
+
+    // Corporate training quote requests: anyone can submit via
+    // /corporate-training#request (src/app/components/RequestForm.tsx),
+    // only signed-in admins can read/manage them (src/app/admin/requests).
+    match /corporateRequests/{requestId} {
+      allow create: if request.resource.data.organisationName is string
+        && request.resource.data.contactName is string
+        && request.resource.data.phone is string
+        && request.resource.data.email is string;
+      allow read, update, delete: if isSignedIn();
+    }
+
+    // Blog image library (src/app/admin/media): a record of files uploaded
+    // to Drive, so staff can reuse one instead of re-uploading. Internal
+    // only — the public site never reads this, only each post's own
+    // coverImage field.
+    match /blogImages/{imageId} {
+      allow read, create, update, delete: if isSignedIn();
+    }
+
     // Deny everything else by default.
     match /{document=**} {
       allow read, write: if false;

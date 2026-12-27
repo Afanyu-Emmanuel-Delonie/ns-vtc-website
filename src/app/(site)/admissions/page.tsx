@@ -35,7 +35,7 @@ export default function AdmissionsPage() {
         rings
       />
       <AdmissionSections applyHref="/register" applyLabel="Apply Now" />
-      <FAQ items={admissionsFaqs} contactHref="/#contact" />
+      <FAQ items={admissionsFaqs} contactHref="/contact" />
     </main>
   );
 }

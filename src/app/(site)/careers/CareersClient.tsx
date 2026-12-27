@@ -43,7 +43,7 @@ const careerSupport = [
   {
     title: "CV Preparation",
     description: "Get help presenting your skills, training and experience clearly.",
-    link: { href: "#register-cv", label: "Register Your CV" },
+    link: { href: "/careers/register", label: "Register Your CV" },
     icon: <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8M10 9H8" />,
   },
   {
@@ -127,11 +127,10 @@ export default function CareersClient() {
   return (
     <main>
       <PageHero
-        id="register-cv"
         title="Turn Your Training Into Work"
         description="We help NS-VTC graduates prepare their CVs, meet employers and find jobs and internships."
         actions={[
-          { href: "#register-cv", label: "Register Your CV", variant: "accent" },
+          { href: "/careers/register", label: "Register Your CV", variant: "accent" },
           { href: "#openings", label: "See Openings", variant: "secondaryOnDark" },
         ]}
         rings
@@ -233,7 +232,7 @@ export default function CareersClient() {
           </Reveal>
 
           <Reveal delay={0.15} className="mt-10 flex justify-center">
-            <LinkButton href="#register-cv" variant="accent">Register Your CV</LinkButton>
+            <LinkButton href="/careers/register" variant="accent">Register Your CV</LinkButton>
           </Reveal>
         </div>
       </section>
@@ -277,7 +276,7 @@ export default function CareersClient() {
                 </svg>
                 <p className="font-heading text-sm font-bold text-ink">No openings right now</p>
                 <p className="max-w-xs font-body text-sm text-muted">Register your CV and we&rsquo;ll contact you when a suitable opportunity comes up.</p>
-                <LinkButton href="#register-cv" variant="accent" className="mt-2">Register Your CV</LinkButton>
+                <LinkButton href="/careers/register" variant="accent" className="mt-2">Register Your CV</LinkButton>
               </div>
             ) : visibleOpenings.map((o) => (
               <RevealItem key={o.id}>
@@ -331,7 +330,7 @@ export default function CareersClient() {
             Hire job-ready graduates for your next project, or let us train your current team in the skills they need.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row">
-            <LinkButton href="/corporate-training?need=workers#request" variant="accent">Hire Our Graduates</LinkButton>
+            <LinkButton href="/hire-graduates/request?need=workers" variant="accent">Hire Our Graduates</LinkButton>
             <LinkButton href="/corporate-training#request" variant="secondaryOnDark">Request a Quote</LinkButton>
           </div>
         </Reveal>
@@ -378,7 +377,7 @@ export default function CareersClient() {
         </div>
       </section>
 
-      <FAQ items={careersFaqs} contactHref="/#contact" />
+      <FAQ items={careersFaqs} contactHref="/contact" />
     </main>
   );
 }

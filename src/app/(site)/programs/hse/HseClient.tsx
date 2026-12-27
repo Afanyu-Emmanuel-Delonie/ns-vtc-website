@@ -17,7 +17,7 @@ export default function HseClient() {
         description="Promoting safer workplaces. Protecting lives. Building a safety culture."
         actions={[
           { href: "/register?course=HSE+Training+(3+Months)", label: "Apply for HSE", variant: "accent" },
-          { href: "/#contact", label: "Ask a Question", variant: "secondaryOnDark" },
+          { href: "/contact", label: "Ask a Question", variant: "secondaryOnDark" },
         ]}
       />
 
