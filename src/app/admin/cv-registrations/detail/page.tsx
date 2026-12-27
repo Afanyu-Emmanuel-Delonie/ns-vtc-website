@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, Suspense } from "react";
-import { doc, getDoc } from "firebase/firestore";
+import { doc, getDoc, updateDoc, addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { db } from "../../../../lib/firebase";
 import { useSearchParams, useRouter } from "next/navigation";
 import { CONTACT } from "../../../constants";
@@ -24,6 +24,13 @@ type CvRegistration = {
   shareWithEmployers?: boolean;
   referenceNumber: string;
   createdAt: { seconds: number } | null;
+  talentPoolId?: string;
+};
+
+const lookingForLabels: Record<string, string> = {
+  job: "Job",
+  internship: "Internship",
+  both: "Job and Internship",
 };
 
 function RegistrationDetail() {
@@ -32,6 +39,7 @@ function RegistrationDetail() {
   const router = useRouter();
   const [reg, setReg] = useState<CvRegistration | null>(null);
   const [loading, setLoading] = useState(true);
+  const [approving, setApproving] = useState(false);
 
   useEffect(() => {
     if (!id) { setLoading(false); return; }
@@ -40,6 +48,33 @@ function RegistrationDetail() {
       setLoading(false);
     });
   }, [id]);
+
+  async function handleApprove() {
+    if (!reg || !id) return;
+    setApproving(true);
+    const profile = await addDoc(collection(db, "talentPool"), {
+      fullName: reg.fullName,
+      phone: reg.phone,
+      email: reg.email ?? null,
+      district: reg.district,
+      trade: reg.trade,
+      trainedAtNsvtc: reg.trainedAtNsvtc,
+      yearCompleted: reg.yearCompleted ?? null,
+      certificate: reg.certificate ?? null,
+      experience: reg.experience,
+      lookingFor: reg.lookingFor,
+      status: "available",
+      notes: "",
+      fileUrl: reg.fileUrl ?? null,
+      fileName: reg.fileName ?? null,
+      source: "cv-registration",
+      cvRegistrationId: id,
+      createdAt: serverTimestamp(),
+    });
+    await updateDoc(doc(db, "cvRegistrations", id), { talentPoolId: profile.id });
+    setReg({ ...reg, talentPoolId: profile.id });
+    setApproving(false);
+  }
 
   if (loading) return <p className="font-body text-sm text-muted">Loading...</p>;
   if (!reg) return <p className="font-body text-sm text-muted">Registration not found.</p>;
@@ -57,7 +92,7 @@ function RegistrationDetail() {
         ...(reg.trainedAtNsvtc ? [["Year Completed", reg.yearCompleted ?? undefined] as [string, string | undefined]] : []),
         ["Certificate", reg.certificate ?? undefined],
         ["Experience", reg.experience],
-        ["Looking For", reg.lookingFor],
+        ["Looking For", lookingForLabels[reg.lookingFor] ?? reg.lookingFor],
       ],
     },
     {
@@ -90,14 +125,29 @@ function RegistrationDetail() {
             {" · "}Ref: {reg.referenceNumber}
           </p>
         </div>
-        <a
-          href={`https://wa.me/${CONTACT.whatsappNumber}?text=${waMessage}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 rounded-control bg-navy px-4 py-2 font-body text-sm font-semibold text-white hover:opacity-90"
-        >
-          Message on WhatsApp
-        </a>
+        <div className="flex flex-none items-center gap-2">
+          <a
+            href={`https://wa.me/${CONTACT.whatsappNumber}?text=${waMessage}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-control border border-border px-4 py-2 font-body text-sm font-semibold text-ink hover:bg-surface"
+          >
+            Message on WhatsApp
+          </a>
+          {reg.talentPoolId ? (
+            <span className="inline-flex items-center gap-2 rounded-control bg-emerald-600/10 px-4 py-2 font-body text-sm font-semibold text-emerald-700">
+              Approved to Talent Pool
+            </span>
+          ) : (
+            <button
+              onClick={handleApprove}
+              disabled={approving}
+              className="inline-flex items-center gap-2 rounded-control bg-navy px-4 py-2 font-body text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
+            >
+              {approving ? "Approving..." : "Approve to Talent Pool"}
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="flex flex-col divide-y divide-border rounded-card border border-border bg-white">
