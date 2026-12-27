@@ -7,6 +7,24 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    // Shared rate-limit plumbing for the public forms below: each submits
+    // paired, in one batch, with an increment of a per-email (or per-phone,
+    // when no email was collected) counter doc at rateLimits/{formKey}__{key}.
+    // Capping every form at 2 submissions per identity has to live here,
+    // not only in the browser, since this is a static site with no server
+    // of its own to enforce it. See src/lib/rateLimit.ts.
+    function rateLimitKey(data) {
+      return data.email is string && data.email.lower().trim() != ""
+        ? data.email.lower().trim()
+        : data.phone.trim();
+    }
+
+    function withinRateLimit(formKey, data) {
+      let path = /databases/$(database)/documents/rateLimits/$(formKey + "__" + rateLimitKey(data));
+      let before = exists(path) ? get(path).data.count : 0;
+      return before < 2 && getAfter(path).data.count == before + 1;
+    }
+
     // Jobs/internships ("openings"): public read (powers /careers, /careers/[slug]),
     // writes restricted to signed-in admins (src/app/admin/jobs).
     match /jobs/{jobId} {
@@ -22,7 +40,8 @@ service cloud.firestore {
     // only signed-in admins can read/manage them.
     match /contacts/{contactId} {
       allow create: if request.resource.data.fullName is string
-        && request.resource.data.phone is string;
+        && request.resource.data.phone is string
+        && withinRateLimit("contacts", request.resource.data);
       allow read, update, delete: if isSignedIn();
     }
 
@@ -32,7 +51,8 @@ service cloud.firestore {
       allow create: if request.resource.data.firstName is string
         && request.resource.data.lastName is string
         && request.resource.data.phone is string
-        && request.resource.data.course is string;
+        && request.resource.data.course is string
+        && withinRateLimit("applications", request.resource.data);
       allow read, update, delete: if isSignedIn();
     }
 
@@ -43,7 +63,8 @@ service cloud.firestore {
         && request.resource.data.contactPerson is string
         && request.resource.data.phone is string
         && request.resource.data.email is string
-        && request.resource.data.need in ["workers", "interns", "partnership"];
+        && request.resource.data.need in ["workers", "interns", "partnership"]
+        && withinRateLimit("hireRequests", request.resource.data);
       allow read, update, delete: if isSignedIn();
     }
 
@@ -53,7 +74,8 @@ service cloud.firestore {
       allow create: if request.resource.data.fullName is string
         && request.resource.data.phone is string
         && request.resource.data.district is string
-        && request.resource.data.trade is string;
+        && request.resource.data.trade is string
+        && withinRateLimit("cvRegistrations", request.resource.data);
       allow read, update, delete: if isSignedIn();
     }
 
@@ -86,7 +108,8 @@ service cloud.firestore {
       allow create: if request.resource.data.organisationName is string
         && request.resource.data.contactName is string
         && request.resource.data.phone is string
-        && request.resource.data.email is string;
+        && request.resource.data.email is string
+        && withinRateLimit("corporateRequests", request.resource.data);
       allow read, update, delete: if isSignedIn();
     }
 
@@ -96,6 +119,18 @@ service cloud.firestore {
     // coverImage field.
     match /blogImages/{imageId} {
       allow read, create, update, delete: if isSignedIn();
+    }
+
+    // Training photo gallery: public read (powers the homepage/blog "See Our
+    // Training in Photos" section), writes restricted to signed-in admins
+    // (src/app/admin/gallery).
+    match /gallery/{photoId} {
+      allow read: if true;
+      allow create: if isSignedIn()
+        && request.resource.data.url is string
+        && request.resource.data.alt is string
+        && request.resource.data.status in ["draft", "published"];
+      allow update, delete: if isSignedIn();
     }
 
     // Talent pool (src/app/admin/talent-pool): approved CV registrations and
@@ -110,6 +145,20 @@ service cloud.firestore {
     // in these rules, so any signed-in user may manage this list too.
     match /staff/{staffId} {
       allow read, create, update, delete: if isSignedIn();
+    }
+
+    // Submission counters for the rate limit above: each is created or
+    // incremented by exactly 1, as part of the same batch as the public
+    // form write it belongs to, and can never exceed 2 — see
+    // withinRateLimit() above and src/lib/rateLimit.ts.
+    match /rateLimits/{rateLimitId} {
+      allow read: if false;
+      allow create: if request.resource.data.count == 1
+        && request.resource.data.keys().hasOnly(["count", "updatedAt"]);
+      allow update: if resource.data.count < 2
+        && request.resource.data.count == resource.data.count + 1
+        && request.resource.data.keys().hasOnly(["count", "updatedAt"]);
+      allow delete: if isSignedIn();
     }
 
     // Deny everything else by default.

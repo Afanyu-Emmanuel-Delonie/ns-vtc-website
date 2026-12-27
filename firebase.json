@@ -11,6 +11,16 @@
       "**/node_modules/**"
     ],
     "cleanUrls": true,
-    "trailingSlash": false
+    "trailingSlash": false,
+    "rewrites": [
+      {
+        "source": "/blog/**",
+        "destination": "/blog/_/index.html"
+      },
+      {
+        "source": "/careers/**",
+        "destination": "/careers/_/index.html"
+      }
+    ]
   }
 }

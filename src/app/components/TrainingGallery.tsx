@@ -1,31 +1,32 @@
 "use client";
 
-import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { collection, getDocs, query, where } from "firebase/firestore";
+import { db } from "../../lib/firebase";
+import { toDriveEmbedUrl } from "../../lib/drive";
 import Reveal from "./Reveal";
 
-const galleryImages = [
-  "/assets/courses/welding.png",
-  "/assets/courses/masonry.jpeg",
-  "/assets/courses/scaffolding.jpeg",
-  "/assets/courses/steel-fixing.jpeg",
-  "/assets/courses/capentry.png",
-  "/assets/courses/painting.png",
-  "/assets/courses/tailoring.jpg",
-  "/assets/courses/hse.jpeg",
-  "/assets/about.png",
-  "/assets/about1.png",
-  "/assets/about2.png",
-];
+type Photo = { id: string; url: string; alt: string; date: string };
 
 export default function TrainingGallery() {
+  const [photos, setPhotos] = useState<Photo[] | null>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const pausedRef = useRef(false);
   const resumeTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    getDocs(query(collection(db, "gallery"), where("status", "==", "published")))
+      .then((snap) => {
+        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() } as Photo));
+        list.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+        setPhotos(list);
+      })
+      .catch(() => setPhotos([]));
+  }, []);
+
+  useEffect(() => {
     const el = scrollerRef.current;
-    if (!el) return;
+    if (!el || !photos || photos.length === 0) return;
     let frame: number;
     const speed = 0.6;
     const step = () => {
@@ -39,7 +40,7 @@ export default function TrainingGallery() {
     };
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
-  }, []);
+  }, [photos]);
 
   const pause = () => {
     pausedRef.current = true;
@@ -53,7 +54,9 @@ export default function TrainingGallery() {
     }, 1500);
   };
 
-  const images = [...galleryImages, ...galleryImages];
+  if (photos !== null && photos.length === 0) return null;
+
+  const images = photos ? [...photos, ...photos] : [];
 
   return (
     <section className="border-t border-border px-[clamp(16px,5vw,64px)] py-[clamp(48px,6vw,80px)]">
@@ -65,27 +68,36 @@ export default function TrainingGallery() {
           </p>
         </Reveal>
 
-        <div
-          ref={scrollerRef}
-          onPointerEnter={pause}
-          onPointerDown={pause}
-          onPointerLeave={resumeSoon}
-          onPointerUp={resumeSoon}
-          onTouchStart={pause}
-          onTouchEnd={resumeSoon}
-          onWheel={() => {
-            pause();
-            resumeSoon();
-          }}
-          className="mt-10 flex gap-4 overflow-x-auto scroll-smooth pb-2 [&::-webkit-scrollbar]:hidden"
-          style={{ scrollbarWidth: "none" }}
-        >
-          {images.map((src, i) => (
-            <div key={`${src}-${i}`} className="relative h-48 w-64 flex-none overflow-hidden rounded-card sm:h-56 sm:w-72">
-              <Image src={src} alt="" fill sizes="288px" className="object-cover" />
-            </div>
-          ))}
-        </div>
+        {photos === null ? (
+          <div className="mt-10 flex gap-4 overflow-hidden">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="h-48 w-64 flex-none animate-pulse rounded-card bg-surface sm:h-56 sm:w-72" />
+            ))}
+          </div>
+        ) : (
+          <div
+            ref={scrollerRef}
+            onPointerEnter={pause}
+            onPointerDown={pause}
+            onPointerLeave={resumeSoon}
+            onPointerUp={resumeSoon}
+            onTouchStart={pause}
+            onTouchEnd={resumeSoon}
+            onWheel={() => {
+              pause();
+              resumeSoon();
+            }}
+            className="mt-10 flex gap-4 overflow-x-auto scroll-smooth pb-2 [&::-webkit-scrollbar]:hidden"
+            style={{ scrollbarWidth: "none" }}
+          >
+            {images.map((photo, i) => (
+              <div key={`${photo.id}-${i}`} className="relative h-48 w-64 flex-none overflow-hidden rounded-card sm:h-56 sm:w-72">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={toDriveEmbedUrl(photo.url)} alt={photo.alt} className="h-full w-full object-cover" />
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

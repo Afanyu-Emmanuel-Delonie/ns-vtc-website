@@ -2,10 +2,11 @@
 
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { collection, addDoc, doc, getDoc, serverTimestamp } from "firebase/firestore";
+import { doc, getDoc } from "firebase/firestore";
 import { db } from "../../../lib/firebase";
 import { uploadToDrive } from "../../../lib/drive";
 import { generateReferenceNumber } from "../../../lib/referenceNumber";
+import { RateLimitError, submitWithRateLimit } from "../../../lib/rateLimit";
 import { Button, LinkButton } from "../../components/Button";
 import CourseSelect from "../../components/CourseSelect";
 import { TRADE_OPTIONS } from "../../constants";
@@ -144,25 +145,28 @@ function CvRegisterFormInner() {
         fileName = file.name;
       }
 
-      await addDoc(collection(db, "cvRegistrations"), {
-        fullName: data.fullName,
-        phone: data.phone,
-        email: data.email || null,
-        district: data.district,
-        trade: data.trade,
-        trainedAtNsvtc,
-        yearCompleted: trainedAtNsvtc ? data.yearCompleted : null,
-        certificate: data.certificate || null,
-        experience,
-        lookingFor,
-        fileName,
-        fileUrl,
-        ...(applyingForOpenJob
-          ? { jobSlug, shareWithEmployer: true }
-          : { shareWithEmployers: data.shareWithEmployers === "on" }),
-        referenceNumber: reference,
-        createdAt: serverTimestamp(),
-      });
+      await submitWithRateLimit(
+        "cvRegistrations",
+        {
+          fullName: data.fullName,
+          phone: data.phone,
+          email: data.email || null,
+          district: data.district,
+          trade: data.trade,
+          trainedAtNsvtc,
+          yearCompleted: trainedAtNsvtc ? data.yearCompleted : null,
+          certificate: data.certificate || null,
+          experience,
+          lookingFor,
+          fileName,
+          fileUrl,
+          ...(applyingForOpenJob
+            ? { jobSlug, shareWithEmployer: true }
+            : { shareWithEmployers: data.shareWithEmployers === "on" }),
+          referenceNumber: reference,
+        },
+        { email: data.email, phone: data.phone },
+      );
 
       setReferenceNumber(reference);
       setSubmitted(true);
@@ -171,8 +175,8 @@ function CvRegisterFormInner() {
       setTrainedAtNsvtc(false);
       setExperience(null);
       setLookingFor(null);
-    } catch {
-      setError("Failed to send your registration. Please try again.");
+    } catch (err) {
+      setError(err instanceof RateLimitError ? err.message : "Failed to send your registration. Please try again.");
     } finally {
       setLoading(false);
     }

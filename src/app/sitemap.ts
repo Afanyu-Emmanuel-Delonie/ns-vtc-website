@@ -2,7 +2,6 @@ import type { MetadataRoute } from "next";
 import { collection, getDocs, query, where } from "firebase/firestore";
 import { db } from "../lib/firebase";
 import { tvetCourses } from "./constants";
-import { blogPosts } from "./(site)/blog/posts";
 
 export const dynamic = "force-static";
 
@@ -27,12 +26,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  const blogRoutes: MetadataRoute.Sitemap = blogPosts.map((post) => ({
-    url: `${siteUrl}/blog/${post.slug}`,
-    lastModified: new Date(post.publishedAt),
-    changeFrequency: "monthly",
-    priority: 0.6,
-  }));
+  let blogRoutes: MetadataRoute.Sitemap = [];
+  try {
+    const snap = await getDocs(query(collection(db, "blogPosts"), where("status", "==", "published")));
+    blogRoutes = snap.docs.map((d) => ({
+      url: `${siteUrl}/blog/${d.id}`,
+      lastModified: new Date(d.data().publishedAt as string),
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    }));
+  } catch {
+    // Firestore unreachable at build time — ship the sitemap without blog posts rather than failing the build.
+  }
 
   let jobRoutes: MetadataRoute.Sitemap = [];
   try {

@@ -586,9 +586,14 @@ export default function BlogAdminPage() {
         bodyHtml: data.bodyHtml,
         updatedAt: serverTimestamp(),
       };
-      payload.coverImage = data.coverImage.url
-        ? { url: data.coverImage.url, alt: data.coverImage.alt, ...(data.coverImage.driveFileId ? { driveFileId: data.coverImage.driveFileId } : {}) }
-        : deleteField();
+      if (data.coverImage.url) {
+        payload.coverImage = { url: data.coverImage.url, alt: data.coverImage.alt, ...(data.coverImage.driveFileId ? { driveFileId: data.coverImage.driveFileId } : {}) };
+      } else if (editing && !slugChanged) {
+        // deleteField() only clears a field on an existing doc's merge
+        // update — setDoc() without merge (every path below that creates a
+        // doc, including a slug change) rejects it outright.
+        payload.coverImage = deleteField();
+      }
 
       if (editing) {
         if (slugChanged) {

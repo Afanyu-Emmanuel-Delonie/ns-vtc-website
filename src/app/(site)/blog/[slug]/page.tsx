@@ -1,134 +1,67 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import { LinkButton } from "../../../components/Button";
-import PageHero from "../../../components/PageHero";
-import Reveal from "../../../components/Reveal";
-import RevealGroup from "../../../components/RevealGroup";
-import RevealItem from "../../../components/RevealItem";
-import { blogPosts, getBlogPost } from "../posts";
+import { collection, doc, getDoc, getDocs } from "firebase/firestore";
+import { db } from "../../../../lib/firebase";
+import { bodyOf, type BlogPostDoc } from "../../../../lib/blogContent";
 import { SITE_FULL_NAME } from "../../../constants";
+import BlogPostClient from "./BlogPostClient";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return blogPosts.map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  const snap = await getDocs(collection(db, "blogPosts"));
+  const slugs = new Set([...snap.docs.map((d) => d.id), "_"]);
+  // "_" is always built, even once real posts exist, as the shell Firebase
+  // Hosting's rewrite (firebase.json) falls back to for a slug added via
+  // the CMS after the last deploy — BlogPostClient fetches the real slug
+  // from the live URL at runtime, so a brand-new post is viewable
+  // immediately instead of 404ing until the next redeploy.
+  return [...slugs].map((slug) => ({ slug }));
+}
+
+async function getPost(slug: string) {
+  const snap = await getDoc(doc(db, "blogPosts", slug));
+  if (!snap.exists() || snap.data().status !== "published") return null;
+  return { id: snap.id, ...snap.data() } as Record<string, unknown>;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const post = getBlogPost(slug);
+  const post = await getPost(slug);
   if (!post) return {};
   return {
-    title: post.title,
-    description: post.excerpt,
+    title: post.title as string,
+    description: post.excerpt as string,
     alternates: { canonical: `/blog/${slug}` },
-    openGraph: { url: `/blog/${slug}`, type: "article", publishedTime: post.publishedAt },
+    openGraph: { url: `/blog/${slug}`, type: "article", publishedTime: post.publishedAt as string },
   };
 }
 
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
-  const post = getBlogPost(slug);
-  if (!post) notFound();
+  const post = await getPost(slug);
 
-  const relatedPosts = blogPosts
-    .filter((p) => p.slug !== post.slug)
-    .sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
-    .slice(0, 3);
-
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    headline: post.title,
-    description: post.excerpt,
-    datePublished: post.publishedAt,
-    author: { "@type": "Organization", name: SITE_FULL_NAME },
-    publisher: { "@type": "Organization", name: "NS-VTC" },
-  };
+  const jsonLd = post
+    ? {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        headline: post.title,
+        description: post.excerpt,
+        datePublished: post.publishedAt,
+        articleBody: bodyOf(post as Pick<BlogPostDoc, "bodyHtml" | "sections">).replace(/<[^>]+>/g, " ").trim(),
+        author: { "@type": "Organization", name: SITE_FULL_NAME },
+        publisher: { "@type": "Organization", name: "NS-VTC" },
+      }
+    : null;
 
   return (
-    <main>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-
-      <PageHero
-        backHref="/blog"
-        backLabel="All Articles"
-        eyebrow={new Date(post.publishedAt).toLocaleDateString("en-GB", { year: "numeric", month: "long", day: "numeric" })}
-        title={post.title}
-        description={post.excerpt}
-        rings
-      />
-
-      <section className="px-[clamp(16px,5vw,64px)] py-[clamp(48px,6vw,80px)]">
-        <div className="mx-auto flex max-w-2xl flex-col gap-8">
-          {post.sections.map((section, i) => (
-            <Reveal key={i}>
-              {section.heading && (
-                <h2 className="font-heading text-xl font-bold text-ink">{section.heading}</h2>
-              )}
-              {section.paragraphs.map((p, j) => (
-                <p key={j} className="mt-3 font-body text-sm leading-relaxed text-body">{p}</p>
-              ))}
-              {section.list && (
-                <ul className="mt-3 flex flex-col gap-2">
-                  {section.list.map((item) => (
-                    <li key={item} className="flex items-start gap-2 font-body text-sm leading-relaxed text-body">
-                      <span className="mt-2 h-1.5 w-1.5 flex-none rounded-full bg-orange" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Reveal>
-          ))}
-
-          <Reveal className="mt-4">
-            <LinkButton href={post.relatedHref} variant="accent">{post.relatedLabel}</LinkButton>
-          </Reveal>
-        </div>
-      </section>
-
-      {relatedPosts.length > 0 && (
-        <section className="border-t border-border px-[clamp(16px,5vw,64px)] py-[clamp(48px,6vw,80px)]">
-          <div className="mx-auto max-w-(--container-site)">
-            <Reveal className="text-center">
-              <h2 className="font-heading text-2xl font-extrabold text-ink sm:text-3xl">Related Articles</h2>
-            </Reveal>
-
-            <RevealGroup className="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-card border border-border bg-border sm:grid-cols-3">
-              {relatedPosts.map((related) => (
-                <RevealItem key={related.slug}>
-                  <Link
-                    href={`/blog/${related.slug}`}
-                    className="group flex h-full flex-col bg-white p-6 transition-colors duration-200 hover:bg-navy"
-                  >
-                    <time
-                      dateTime={related.publishedAt}
-                      className="font-body text-[10px] font-semibold uppercase tracking-widest text-muted transition-colors group-hover:text-white/50"
-                    >
-                      {new Date(related.publishedAt).toLocaleDateString("en-GB", { year: "numeric", month: "short", day: "numeric" })}
-                    </time>
-                    <h3 className="mt-3 font-heading text-base font-bold leading-snug text-ink transition-colors group-hover:text-white">
-                      {related.title}
-                    </h3>
-                    <p className="mt-2 flex-1 font-body text-xs leading-relaxed text-muted transition-colors group-hover:text-white/70">
-                      {related.excerpt}
-                    </p>
-                    <span className="mt-5 inline-flex items-center gap-1 font-body text-xs font-semibold text-navy transition-colors group-hover:text-white group-hover:underline">
-                      Read article
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-                    </span>
-                  </Link>
-                </RevealItem>
-              ))}
-            </RevealGroup>
-          </div>
-        </section>
+    <>
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
       )}
-    </main>
+      <BlogPostClient />
+    </>
   );
 }

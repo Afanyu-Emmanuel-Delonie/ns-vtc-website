@@ -399,6 +399,16 @@ export default function TalentPoolPage() {
                   </div>
                   <p className="font-body text-xs text-muted">{tradeLabel(p.trade)} · {p.district}</p>
                   <p className="font-body text-xs text-muted">{p.phone} · {lookingForLabels[p.lookingFor] ?? p.lookingFor}</p>
+                  {p.fileUrl && (
+                    <a
+                      href={p.fileUrl} target="_blank" rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="inline-flex w-fit items-center gap-1 font-body text-xs font-semibold text-navy hover:underline"
+                    >
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" /><path d="M14 2v6h6" /></svg>
+                      CV
+                    </a>
+                  )}
                 </button>
               ))}
             </div>
@@ -413,6 +423,7 @@ export default function TalentPoolPage() {
                     <th className="px-5 py-3 font-semibold text-muted">Looking For</th>
                     <th className="px-5 py-3 font-semibold text-muted">District</th>
                     <th className="px-5 py-3 font-semibold text-muted">Status</th>
+                    <th className="px-5 py-3 font-semibold text-muted">CV</th>
                     <th className="px-5 py-3 font-semibold text-muted"></th>
                   </tr>
                 </thead>
@@ -428,6 +439,15 @@ export default function TalentPoolPage() {
                       <td className="px-5 py-3 text-muted">{p.district}</td>
                       <td className="px-5 py-3">
                         <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${statusColors[p.status]}`}>{statusOptions.find((o) => o.value === p.status)?.label}</span>
+                      </td>
+                      <td className="px-5 py-3">
+                        {p.fileUrl ? (
+                          <a href={p.fileUrl} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="font-body text-xs font-semibold text-navy hover:underline">
+                            View
+                          </a>
+                        ) : (
+                          <span className="text-xs text-muted">—</span>
+                        )}
                       </td>
                       <td className="px-5 py-3">
                         <div className="flex gap-3">

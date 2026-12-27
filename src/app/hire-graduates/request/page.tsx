@@ -2,10 +2,9 @@
 
 import { Suspense, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { collection, addDoc, serverTimestamp } from "firebase/firestore";
-import { db } from "../../../lib/firebase";
 import { uploadToDrive } from "../../../lib/drive";
 import { generateReferenceNumber } from "../../../lib/referenceNumber";
+import { RateLimitError, submitWithRateLimit } from "../../../lib/rateLimit";
 import { Button } from "../../components/Button";
 import CourseSelect from "../../components/CourseSelect";
 import { TRADE_OPTIONS } from "../../constants";
@@ -180,39 +179,42 @@ function HireRequestFormInner() {
         fileName = file.name;
       }
 
-      await addDoc(collection(db, "hireRequests"), {
-        need,
-        organisationName: data.organisationName,
-        contactPerson: data.contactPerson,
-        jobTitle: data.jobTitle || null,
-        phone: data.phone,
-        email: data.email,
-        details: data.details || null,
-        ...(need === "workers" && {
-          trades: Array.from(selectedTrades).map((slug) => ({ trade: slug, count: tradeCounts[slug] })),
-          districtSite: data.districtSite,
-          startDate: data.startDate,
-          workPeriod: data.workPeriod || null,
-          fileName,
-          fileUrl,
-        }),
-        ...(need === "interns" && {
-          trade: data.internTrade,
-          internCount: data.internCount,
-          district: data.internDistrict,
-          startDate: data.internStartDate,
-          length: data.internLength || null,
-          supervisorName: data.supervisorName || null,
-          offers,
-        }),
-        ...(need === "partnership" && {
-          organisationType: data.organisationType,
-          partnerWays: Array.from(partnerWays),
-          message: data.message,
-        }),
-        referenceNumber: reference,
-        createdAt: serverTimestamp(),
-      });
+      await submitWithRateLimit(
+        "hireRequests",
+        {
+          need,
+          organisationName: data.organisationName,
+          contactPerson: data.contactPerson,
+          jobTitle: data.jobTitle || null,
+          phone: data.phone,
+          email: data.email,
+          details: data.details || null,
+          ...(need === "workers" && {
+            trades: Array.from(selectedTrades).map((slug) => ({ trade: slug, count: tradeCounts[slug] })),
+            districtSite: data.districtSite,
+            startDate: data.startDate,
+            workPeriod: data.workPeriod || null,
+            fileName,
+            fileUrl,
+          }),
+          ...(need === "interns" && {
+            trade: data.internTrade,
+            internCount: data.internCount,
+            district: data.internDistrict,
+            startDate: data.internStartDate,
+            length: data.internLength || null,
+            supervisorName: data.supervisorName || null,
+            offers,
+          }),
+          ...(need === "partnership" && {
+            organisationType: data.organisationType,
+            partnerWays: Array.from(partnerWays),
+            message: data.message,
+          }),
+          referenceNumber: reference,
+        },
+        { email: data.email, phone: data.phone },
+      );
 
       setReferenceNumber(reference);
       setSubmitted(true);
@@ -222,8 +224,8 @@ function HireRequestFormInner() {
       setTradeCounts({});
       setPartnerWays(new Set());
       setOffers({});
-    } catch {
-      setError("Failed to send your request. Please try again.");
+    } catch (err) {
+      setError(err instanceof RateLimitError ? err.message : "Failed to send your request. Please try again.");
     } finally {
       setLoading(false);
     }

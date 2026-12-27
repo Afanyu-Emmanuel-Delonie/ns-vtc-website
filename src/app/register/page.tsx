@@ -2,8 +2,7 @@
 
 import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { collection, addDoc, serverTimestamp } from "firebase/firestore";
-import { db } from "../../lib/firebase";
+import { RateLimitError, submitWithRateLimit } from "../../lib/rateLimit";
 import CourseSelect from "../components/CourseSelect";
 import { Button } from "../components/Button";
 import { CONTACT } from "../constants";
@@ -38,19 +37,16 @@ function RegisterForm() {
     e.preventDefault();
     setError(null);
     const form = e.target as HTMLFormElement;
-    const data = Object.fromEntries(new FormData(form));
+    const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
     try {
-      await addDoc(collection(db, "applications"), {
-        ...data,
-        createdAt: serverTimestamp(),
-      });
+      await submitWithRateLimit("applications", data, { email: data.email, phone: data.phone });
       setSubmitted(true);
       const name = (data.firstName as string) || "";
       const course = (data.course as string) || "a course";
       const msg = encodeURIComponent(`Hi, my name is ${name}, I just sent you an application for ${course}`);
       window.open(`https://wa.me/${CONTACT.whatsappNumber}?text=${msg}`, "_blank");
-    } catch {
-      setError("Failed to submit. Please try again.");
+    } catch (err) {
+      setError(err instanceof RateLimitError ? err.message : "Failed to submit. Please try again.");
     }
   }
 

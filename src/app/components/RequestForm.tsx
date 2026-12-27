@@ -2,9 +2,8 @@
 
 import { Suspense, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { collection, addDoc, serverTimestamp } from "firebase/firestore";
-import { db } from "../../lib/firebase";
 import { uploadToDrive } from "../../lib/drive";
+import { RateLimitError, submitWithRateLimit } from "../../lib/rateLimit";
 import { Button } from "./Button";
 import CourseSelect from "./CourseSelect";
 import Reveal from "./Reveal";
@@ -139,16 +138,19 @@ function RequestFormInner() {
         fileName = file.name;
       }
 
-      await addDoc(collection(db, "corporateRequests"), {
-        ...data,
-        need: "training",
-        servicesNeeded: Array.from(services),
-        location,
-        fileUrl,
-        fileName,
-        referenceNumber: reference,
-        createdAt: serverTimestamp(),
-      });
+      await submitWithRateLimit(
+        "corporateRequests",
+        {
+          ...data,
+          need: "training",
+          servicesNeeded: Array.from(services),
+          location,
+          fileUrl,
+          fileName,
+          referenceNumber: reference,
+        },
+        { email: data.email, phone: data.phone },
+      );
 
       setReferenceNumber(reference);
       setSubmitted(true);
@@ -165,8 +167,8 @@ function RequestFormInner() {
         `Hi, I'm ${contactName} from ${organisationName}. I just submitted a training request (ref: ${reference}).`
       );
       window.open(`https://wa.me/${CONTACT.whatsappNumber}?text=${msg}`, "_blank");
-    } catch {
-      setError("Failed to send your request. Please try again.");
+    } catch (err) {
+      setError(err instanceof RateLimitError ? err.message : "Failed to send your request. Please try again.");
     } finally {
       setLoading(false);
     }

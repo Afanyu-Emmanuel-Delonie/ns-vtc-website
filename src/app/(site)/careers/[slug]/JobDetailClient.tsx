@@ -12,6 +12,7 @@ import RevealGroup from "../../../components/RevealGroup";
 import RevealItem from "../../../components/RevealItem";
 import { openingKindColors, CONTACT } from "../../../constants";
 import { sampleOpenings, type Opening } from "../sampleOpenings";
+import { slugFromPathname } from "../../../../lib/urlSlug";
 
 function formatDate(iso: string) {
   if (!iso) return "";
@@ -27,7 +28,8 @@ const afterApplySteps = [
 ];
 
 export default function JobDetailClient() {
-  const { slug } = useParams<{ slug: string }>();
+  const params = useParams<{ slug: string }>();
+  const slug = slugFromPathname(params.slug);
   const [opening, setOpening] = useState<Opening | null | undefined>(undefined);
   const [others, setOthers] = useState<Opening[]>([]);
 
@@ -48,6 +50,10 @@ export default function JobDetailClient() {
       }
       const o = { id: snap.id, ...snap.data() } as Opening;
       setOpening(o);
+      // An opening added after the last deploy is served through the "_"
+      // fallback shell (see firebase.json), whose static <title> can't
+      // know its real title — set it once the live data loads.
+      document.title = `${o.title} | NS-VTC`;
       const othersSnap = await getDocs(query(collection(db, "jobs"), where("archived", "==", false)));
       const realOthers = othersSnap.docs.map((d) => ({ id: d.id, ...d.data() } as Opening)).filter((x) => x.id !== o.id);
       setOthers(realOthers.length > 0 ? realOthers : sampleOpenings.filter((s) => s.id !== o.id));
