@@ -8,6 +8,10 @@ const messages: Record<string, string> = {
   "auth/too-many-requests": "Too many attempts. Please wait a moment and try again.",
   "auth/user-disabled": "This account has been disabled. Contact an administrator.",
   "auth/network-request-failed": "Network error. Check your connection and try again.",
+  "auth/invalid-action-code": "This invite link is invalid or has already been used.",
+  "auth/expired-action-code": "This invite link has expired. Ask an admin to send a new one.",
+  "auth/email-already-in-use": "An account with that email already exists.",
+  "auth/weak-password": "Please choose a stronger password (at least 6 characters).",
 };
 
 export function authErrorMessage(error: unknown): string {

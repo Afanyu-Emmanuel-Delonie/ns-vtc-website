@@ -2,8 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { collection, addDoc, serverTimestamp } from "firebase/firestore";
-import { db } from "../../lib/firebase";
+import { RateLimitError, submitWithRateLimit } from "../../lib/rateLimit";
 import { Button } from "./Button";
 import CourseSelect from "./CourseSelect";
 import Reveal from "./Reveal";
@@ -66,16 +65,16 @@ export default function Contact() {
     setError(null);
     setLoading(true);
     const form = e.target as HTMLFormElement;
-    const data = Object.fromEntries(new FormData(form));
+    const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
     try {
-      await addDoc(collection(db, "contacts"), { ...data, createdAt: serverTimestamp() });
+      await submitWithRateLimit("contacts", data, { email: data.email, phone: data.phone });
       setSubmitted(true);
       form.reset();
       const name = (data.fullName as string) || "";
       const msg = encodeURIComponent(`Hi, my name is ${name}, I just sent you an inquiry`);
       window.open(`https://wa.me/${CONTACT.whatsappNumber}?text=${msg}`, "_blank");
-    } catch {
-      setError("Failed to send. Please try again.");
+    } catch (err) {
+      setError(err instanceof RateLimitError ? err.message : "Failed to send. Please try again.");
     } finally {
       setLoading(false);
     }

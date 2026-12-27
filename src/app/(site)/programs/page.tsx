@@ -60,7 +60,7 @@ export default function ProgramsPage() {
         description="Practical, industry-aligned vocational and safety training programs designed to prepare you for employment, entrepreneurship and professional growth."
         actions={[
           { href: "/register", label: "Enroll Now", variant: "accent" },
-          { href: "/#contact", label: "Ask a Question", variant: "secondaryOnDark" },
+          { href: "/contact", label: "Ask a Question", variant: "secondaryOnDark" },
         ]}
       />
 
@@ -122,7 +122,7 @@ export default function ProgramsPage() {
           <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">Fill in the registration form and our team will get back to you with intake details and your start date.</p>
           <div className="mt-2 flex flex-col gap-3 sm:flex-row">
             <LinkButton href="/register" variant="accent">Register Now</LinkButton>
-            <LinkButton href="/#contact" variant="secondary">Contact Us First</LinkButton>
+            <LinkButton href="/contact" variant="secondary">Contact Us First</LinkButton>
           </div>
         </Reveal>
       </section>

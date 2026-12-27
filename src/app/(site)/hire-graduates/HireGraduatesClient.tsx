@@ -300,7 +300,7 @@ export default function HireGraduatesClient() {
       </section>
 
       {/* Partner with Us */}
-      <section className="border-t border-border px-[clamp(16px,5vw,64px)] py-[clamp(48px,6vw,80px)]">
+      <section id="partner" className="scroll-mt-28 border-t border-border px-[clamp(16px,5vw,64px)] py-[clamp(48px,6vw,80px)]">
         <div className="mx-auto max-w-(--container-site)">
           <Reveal className="mx-auto max-w-2xl text-center">
             <h2 className="font-heading text-2xl font-extrabold text-ink sm:text-3xl">Partner With NS-VTC</h2>
@@ -329,7 +329,7 @@ export default function HireGraduatesClient() {
         </div>
       </section>
 
-      <FAQ items={hireGraduatesFaqs} contactHref="/#contact" />
+      <FAQ items={hireGraduatesFaqs} contactHref="/contact" />
     </main>
   );
 }

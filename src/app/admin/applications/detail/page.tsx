@@ -37,13 +37,13 @@ function ApplicationDetail() {
   if (loading) return <p className="font-body text-sm text-muted">Loading...</p>;
   if (!app) return <p className="font-body text-sm text-muted">Application not found.</p>;
 
-  const fields = [
-    ["Phone", app.phone],
-    ["Email", app.email],
-    ["Course", app.course],
-    ["Accommodation", app.accommodation],
-    ["District", app.district],
-    ["Province", app.province],
+  // Mirrors the field groups on the public /register form, so a submission
+  // reads the same way here as it was filled out.
+  const groups: { title: string; fields: [string, string | undefined][] }[] = [
+    { title: "Personal Details", fields: [["First Name", app.firstName], ["Last Name", app.lastName]] },
+    { title: "Contact Information", fields: [["Phone Number", app.phone], ["Email Address", app.email]] },
+    { title: "Location", fields: [["District", app.district], ["Province", app.province]] },
+    { title: "Course & Accommodation", fields: [["Course of Interest", app.course], ["Needs Accommodation?", app.accommodation]] },
   ];
 
   return (
@@ -65,18 +65,23 @@ function ApplicationDetail() {
         </p>
       </div>
 
-      <div className="rounded-card border border-border bg-white p-6">
-        <dl className="grid grid-cols-2 gap-x-8 gap-y-5 font-body text-sm sm:grid-cols-3">
-          {fields.map(([label, value]) => (
-            <div key={label}>
-              <dt className="text-xs font-semibold uppercase tracking-widest text-muted">{label}</dt>
-              <dd className="mt-1 text-ink">{value || "—"}</dd>
-            </div>
-          ))}
-        </dl>
+      <div className="flex flex-col divide-y divide-border rounded-card border border-border bg-white">
+        {groups.map((group) => (
+          <div key={group.title} className="p-6">
+            <p className="mb-3 font-body text-xs font-semibold uppercase tracking-widest text-muted">{group.title}</p>
+            <dl className="grid grid-cols-2 gap-x-8 gap-y-4 font-body text-sm">
+              {group.fields.map(([label, value]) => (
+                <div key={label}>
+                  <dt className="text-xs text-muted">{label}</dt>
+                  <dd className="mt-0.5 text-ink">{value || "—"}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ))}
         {app.message && (
-          <div className="mt-6 border-t border-border pt-5">
-            <p className="mb-2 font-body text-xs font-semibold uppercase tracking-widest text-muted">Message</p>
+          <div className="p-6">
+            <p className="mb-2 font-body text-xs font-semibold uppercase tracking-widest text-muted">Additional Information</p>
             <p className="font-body text-sm leading-relaxed text-ink">{app.message}</p>
           </div>
         )}

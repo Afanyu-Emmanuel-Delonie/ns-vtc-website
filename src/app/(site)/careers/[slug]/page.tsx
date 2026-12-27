@@ -10,8 +10,13 @@ export async function generateStaticParams() {
   const snap = await getDocs(collection(db, "jobs"));
   // TEMP: also prebuild the static sample opening slugs so the design can
   // be reviewed on the exported site. Remove once real data flows in.
-  const slugs = new Set([...snap.docs.map((d) => d.id), ...sampleOpenings.map((o) => o.id)]);
-  return slugs.size > 0 ? [...slugs].map((slug) => ({ slug })) : [{ slug: "_" }];
+  // "_" is always built, even once real openings exist, as the shell
+  // Firebase Hosting's rewrite (firebase.json) falls back to for a slug
+  // added via the CMS after the last deploy — JobDetailClient fetches the
+  // real slug from the live URL at runtime, so a brand-new opening is
+  // viewable immediately instead of 404ing until the next redeploy.
+  const slugs = new Set([...snap.docs.map((d) => d.id), ...sampleOpenings.map((o) => o.id), "_"]);
+  return [...slugs].map((slug) => ({ slug }));
 }
 
 async function getOpening(slug: string) {

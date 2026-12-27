@@ -193,6 +193,156 @@ export const blogPosts: BlogPost[] = [
       },
     ],
   },
+  {
+    slug: "masonry-training-bugesera",
+    title: "Masonry Training in Bugesera: Skills, Duration and Career Paths",
+    excerpt:
+      "What NS-VTC's three-month Masonry course covers, who it suits, and the jobs graduates typically move into.",
+    publishedAt: "2026-12-08",
+    relatedHref: "/programs/masonry",
+    relatedLabel: "View the Masonry Training course",
+    sections: [
+      {
+        paragraphs: [
+          "Masonry is one of the most consistently in-demand trades on Rwandan construction sites, and NS-VTC's three-month Masonry course at our campus in Rilima Sector, Bugesera District, is built to get trainees site-ready through hands-on practice rather than lectures.",
+        ],
+      },
+      {
+        heading: "What you'll learn",
+        paragraphs: ["The course covers ten core areas:"],
+        list: [
+          "Introduction to masonry and construction",
+          "Identification of construction tools and materials",
+          "Site preparation and setting out",
+          "Mortar and concrete mixing",
+          "Bricklaying and block laying",
+          "Brick bonds and wall construction",
+          "Basic plastering",
+          "Construction measurements",
+          "Construction site safety",
+          "Practical site experience",
+        ],
+      },
+      {
+        heading: "Who this course is for",
+        paragraphs: [
+          "No prior construction experience is required. Training is conducted in Kinyarwanda and English, and is open to young people and adults who want a practical trade skill. PPE is required for all practical sessions, and trainees are expected to attend consistently given how hands-on the course is.",
+        ],
+      },
+      {
+        heading: "Where it can take you",
+        paragraphs: ["Graduates typically move into roles such as:"],
+        list: ["Masonry Assistant", "Bricklayer", "Construction Worker", "Self-Employed Mason"],
+      },
+      {
+        heading: "Before you apply",
+        paragraphs: [
+          "Fees and intake dates change, so contact NS-VTC directly for the most current information. Reach us by phone or WhatsApp at " +
+            CONTACT.primaryPhone +
+            ", by email at " +
+            CONTACT.email +
+            ", or in person at our campus in " +
+            CONTACT.address.full +
+            ". Accommodation is available for trainees who need it.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "from-training-to-employment-careers",
+    title: "From Training to Employment: How NS-VTC Helps Graduates Find Work",
+    excerpt:
+      "A certificate is a start, not a guarantee. Here's what NS-VTC's Career Office actually does to help graduates find jobs and internships.",
+    publishedAt: "2026-12-15",
+    relatedHref: "/careers",
+    relatedLabel: "Register your CV with NS-VTC Careers",
+    sections: [
+      {
+        paragraphs: [
+          "Finishing a trade course is only half the picture. The other half is finding real work, which is why NS-VTC runs a dedicated Career Office for graduates looking for jobs and internships after training.",
+        ],
+      },
+      {
+        heading: "How the referral process works",
+        paragraphs: ["Support runs in four simple steps:"],
+        list: [
+          "Register: fill in a form with your trade, experience and CV.",
+          "Match: we compare your skills with requests from employers.",
+          "Refer: when there's a good match, we share your profile with the employer.",
+          "Follow up: we check in with you and the employer after the referral.",
+        ],
+      },
+      {
+        heading: "What we can and can't promise",
+        paragraphs: [
+          "We provide support and referrals, but employment is not guaranteed; the employer always makes the final hiring decision. We also never ask graduates to pay for a job or a referral, and we encourage anyone asked to pay by someone claiming to represent us to contact us directly.",
+        ],
+      },
+      {
+        heading: "Internships as a way in",
+        paragraphs: [
+          "For graduates who want real site experience before committing to a full role, we also refer suitable candidates for internships, a chance to work under supervision and show an employer what you can do before either side commits further.",
+        ],
+      },
+      {
+        heading: "Get started",
+        paragraphs: [
+          "Register your CV on our Careers page, or contact us at " +
+            CONTACT.primaryPhone +
+            " or " +
+            CONTACT.email +
+            " to find out more.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "corporate-training-upskill-workforce",
+    title: "Corporate Training in Rwanda: Upskilling Your Workforce On-Site",
+    excerpt:
+      "Sending staff away for training isn't always practical. Here's how NS-VTC delivers tailored HSE and trade training directly to companies and contractors.",
+    publishedAt: "2026-12-22",
+    relatedHref: "/corporate-training",
+    relatedLabel: "Explore Corporate Training",
+    sections: [
+      {
+        paragraphs: [
+          "For many contractors and companies, pulling staff off a job site for days of external training isn't realistic. NS-VTC's Corporate Training program is built around that constraint: tailored HSE and technical training delivered either at our Bugesera campus or on-site at your location.",
+        ],
+      },
+      {
+        heading: "How it works",
+        paragraphs: ["The process is straightforward:"],
+        list: [
+          "Tell us what your team needs, how many people, and where training should happen.",
+          "We discuss your requirements and put together a proposal and quotation.",
+          "Training is delivered at our campus, on your site, or a mix of both.",
+        ],
+      },
+      {
+        heading: "Who this is for",
+        paragraphs: [
+          "Corporate Training suits construction companies, contractors, NGOs and public institutions that need a safety-aware, skilled workforce without the cost and disruption of sending staff to an international course.",
+        ],
+      },
+      {
+        heading: "Beyond training: hiring support",
+        paragraphs: [
+          "Companies working with us on training can also request skilled NS-VTC graduates directly for open roles or internships, built on the same referral process we use for individual job seekers.",
+        ],
+      },
+      {
+        heading: "Request a quote",
+        paragraphs: [
+          "Contact us at " +
+            CONTACT.primaryPhone +
+            " or " +
+            CONTACT.email +
+            " to discuss a tailored training plan for your organisation.",
+        ],
+      },
+    ],
+  },
 ];
 
 export function getBlogPost(slug: string) {

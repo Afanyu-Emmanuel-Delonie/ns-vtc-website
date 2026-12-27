@@ -121,7 +121,7 @@ export default function GraduateStories({
               <svg
                 viewBox="0 0 256 256"
                 fill="currentColor"
-                className="absolute -right-8 -top-8 h-48 w-48 text-ink/5"
+                className="absolute -right-8 -top-8 h-48 w-48 text-ink/15"
                 aria-hidden="true"
               >
                 <path d={ghostPaths[i % ghostPaths.length]} />

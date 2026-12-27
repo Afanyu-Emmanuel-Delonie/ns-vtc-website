@@ -36,7 +36,7 @@ const quickLinks = [
   { href: "/about", label: "About Us" },
   { href: "/programs", label: "Programs" },
   { href: "/careers", label: "Careers" },
-  { href: "#contact", label: "Contact Us" },
+  { href: "/contact", label: "Contact Us" },
 ];
 
 const programLinks = [
@@ -49,7 +49,7 @@ const programLinks = [
 const contactInfo = [
   ...CONTACT.phones.map((phone, i) => ({ label: phone, href: CONTACT.phoneHrefs[i] })),
   { label: CONTACT.email, href: CONTACT.emailHref },
-  { label: CONTACT.address.full, href: "/#contact" },
+  { label: CONTACT.address.full, href: "/contact" },
   {
     label: "Get Directions",
     href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT.address.full)}`,

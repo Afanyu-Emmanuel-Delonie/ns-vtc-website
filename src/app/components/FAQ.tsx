@@ -9,7 +9,7 @@ type Props = {
   contactHref?: string;
 };
 
-export default function FAQ({ items = defaultFaqs, contactHref = "#contact" }: Props) {
+export default function FAQ({ items = defaultFaqs, contactHref = "/contact" }: Props) {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (

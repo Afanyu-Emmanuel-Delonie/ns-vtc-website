@@ -160,48 +160,78 @@ export default function ApplicationsPage() {
               />
             )
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full font-body text-sm">
-                <thead>
-                  <tr className="border-b border-border bg-surface text-left">
-                    <th className="px-5 py-3 font-semibold text-muted">Applicant</th>
-                    <th className="px-5 py-3 font-semibold text-muted">Phone</th>
-                    <th className="px-5 py-3 font-semibold text-muted">Course</th>
-                    <th className="px-5 py-3 font-semibold text-muted">District</th>
-                    <th className="px-5 py-3 font-semibold text-muted">Date</th>
-                    <th className="px-5 py-3 font-semibold text-muted"></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filtered.map((a) => (
-                    <tr key={a.id} className="border-b border-border last:border-0 hover:bg-surface/60">
-                      <td className="px-5 py-3">
-                        <p className="font-medium text-ink">{a.firstName} {a.lastName}</p>
-                        <p className="text-xs text-muted">{a.email || "—"}</p>
-                      </td>
-                      <td className="px-5 py-3 text-muted">{a.phone || "—"}</td>
-                      <td className="px-5 py-3">
-                        <span className="rounded-full bg-navy/10 px-2 py-0.5 text-xs font-semibold text-navy">{a.course || "—"}</span>
-                      </td>
-                      <td className="px-5 py-3 text-muted">{a.district || "—"}</td>
-                      <td className="px-5 py-3 text-muted">{a.createdAt ? new Date(a.createdAt.seconds * 1000).toLocaleDateString() : "—"}</td>
-                      <td className="px-5 py-3">
-                        <div className="flex items-center gap-3">
-                          <Link href={`/admin/applications/detail?id=${a.id}`} className="font-body text-xs font-semibold text-navy hover:underline">View</Link>
-                          <button
-                            onClick={() => handleDelete(a.id)}
-                            disabled={deleting === a.id}
-                            className="font-body text-xs font-semibold text-red-500 hover:underline disabled:opacity-50"
-                          >
-                            {deleting === a.id ? "..." : "Delete"}
-                          </button>
-                        </div>
-                      </td>
+            <>
+              {/* Mobile: cards */}
+              <div className="divide-y divide-border sm:hidden">
+                {filtered.map((a) => (
+                  <div key={a.id} className="flex flex-col gap-2 p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <p className="font-body text-sm font-medium text-ink">{a.firstName} {a.lastName}</p>
+                        <p className="font-body text-xs text-muted">{a.email || "—"}</p>
+                      </div>
+                      <span className="flex-none rounded-full bg-navy/10 px-2 py-0.5 text-xs font-semibold text-navy">{a.course || "—"}</span>
+                    </div>
+                    <p className="font-body text-xs text-muted">{a.phone || "—"} &middot; {a.district || "—"}</p>
+                    <p className="font-body text-xs text-muted">{a.createdAt ? new Date(a.createdAt.seconds * 1000).toLocaleDateString() : "—"}</p>
+                    <div className="flex items-center gap-4 pt-1">
+                      <Link href={`/admin/applications/detail?id=${a.id}`} className="font-body text-xs font-semibold text-navy hover:underline">View</Link>
+                      <button
+                        onClick={() => handleDelete(a.id)}
+                        disabled={deleting === a.id}
+                        className="font-body text-xs font-semibold text-red-500 hover:underline disabled:opacity-50"
+                      >
+                        {deleting === a.id ? "..." : "Delete"}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop: table */}
+              <div className="hidden overflow-x-auto sm:block">
+                <table className="w-full font-body text-sm">
+                  <thead>
+                    <tr className="border-b border-border bg-surface text-left">
+                      <th className="px-5 py-3 font-semibold text-muted">Applicant</th>
+                      <th className="px-5 py-3 font-semibold text-muted">Phone</th>
+                      <th className="px-5 py-3 font-semibold text-muted">Course</th>
+                      <th className="px-5 py-3 font-semibold text-muted">District</th>
+                      <th className="px-5 py-3 font-semibold text-muted">Date</th>
+                      <th className="px-5 py-3 font-semibold text-muted"></th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {filtered.map((a) => (
+                      <tr key={a.id} className="border-b border-border last:border-0 hover:bg-surface/60">
+                        <td className="px-5 py-3">
+                          <p className="font-medium text-ink">{a.firstName} {a.lastName}</p>
+                          <p className="text-xs text-muted">{a.email || "—"}</p>
+                        </td>
+                        <td className="px-5 py-3 text-muted">{a.phone || "—"}</td>
+                        <td className="px-5 py-3">
+                          <span className="rounded-full bg-navy/10 px-2 py-0.5 text-xs font-semibold text-navy">{a.course || "—"}</span>
+                        </td>
+                        <td className="px-5 py-3 text-muted">{a.district || "—"}</td>
+                        <td className="px-5 py-3 text-muted">{a.createdAt ? new Date(a.createdAt.seconds * 1000).toLocaleDateString() : "—"}</td>
+                        <td className="px-5 py-3">
+                          <div className="flex items-center gap-3">
+                            <Link href={`/admin/applications/detail?id=${a.id}`} className="font-body text-xs font-semibold text-navy hover:underline">View</Link>
+                            <button
+                              onClick={() => handleDelete(a.id)}
+                              disabled={deleting === a.id}
+                              className="font-body text-xs font-semibold text-red-500 hover:underline disabled:opacity-50"
+                            >
+                              {deleting === a.id ? "..." : "Delete"}
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
       </div>

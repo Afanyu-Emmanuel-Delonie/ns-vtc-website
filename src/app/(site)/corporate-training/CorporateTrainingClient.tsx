@@ -13,10 +13,10 @@ import RequestForm from "../../components/RequestForm";
 const REQUEST_HREF = "/corporate-training#request";
 const SAFETY_TRAINING_HREF = "/corporate-training?need=training&service=safety#request";
 const SKILLS_TRAINING_HREF = "/corporate-training?need=training&service=skills#request";
-const WORKERS_INTERNS_HREF = "/corporate-training?need=workers,interns#request";
+const WORKERS_INTERNS_HREF = "/hire-graduates/request?need=workers";
 const ONSITE_TRAINING_HREF = "/corporate-training?need=training&location=site#request";
 const CENTRE_TRAINING_HREF = "/corporate-training?need=training&location=centre#request";
-const WORKERS_HREF = "/corporate-training?need=workers#request";
+const WORKERS_HREF = "/hire-graduates/request?need=workers";
 
 const corporateAreas = [
   { id: "safety-training", title: "Safety Training", description: "Customized HSE training and safety awareness sessions.", icon: <path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" />, requestLabel: "Request Safety Training", requestHref: SAFETY_TRAINING_HREF },

@@ -62,7 +62,7 @@ export default function TvetPage() {
         description="Structured, certified training in construction, metalwork, woodworking, garment production and workplace safety."
         actions={[
           { href: "/register", label: "Enroll Now", variant: "accent" },
-          { href: "/#contact", label: "Ask a Question", variant: "secondaryOnDark" },
+          { href: "/contact", label: "Ask a Question", variant: "secondaryOnDark" },
         ]}
         rings
       />
@@ -180,7 +180,7 @@ export default function TvetPage() {
 
       <AdmissionSections applyHref="/register" applyLabel="Enroll Now" />
 
-      <FAQ items={tvetFaqs} contactHref="/#contact" />
+      <FAQ items={tvetFaqs} contactHref="/contact" />
     </main>
   );
 }
