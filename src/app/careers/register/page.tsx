@@ -10,7 +10,14 @@ import { RateLimitError, submitWithRateLimit } from "../../../lib/rateLimit";
 import { Button, LinkButton } from "../../components/Button";
 import CourseSelect from "../../components/CourseSelect";
 import { TRADE_OPTIONS } from "../../constants";
-import { sampleOpenings, type Opening } from "../../(site)/careers/sampleOpenings";
+
+type Opening = {
+  id: string;
+  title: string;
+  employer: string;
+  closingDate: string;
+  archived: boolean;
+};
 
 const DRIVE_FOLDER = "CV Registrations";
 
@@ -70,8 +77,7 @@ function CvRegisterFormInner() {
         setJob({ id: snap.id, ...snap.data() } as Opening);
         return;
       }
-      const sample = sampleOpenings.find((o) => o.id === jobSlug);
-      setJob(sample ?? null);
+      setJob(null);
     }
     load();
   }, [jobSlug]);
