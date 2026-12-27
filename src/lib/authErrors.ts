@@ -12,6 +12,7 @@ const messages: Record<string, string> = {
   "auth/expired-action-code": "This invite link has expired. Ask an admin to send a new one.",
   "auth/email-already-in-use": "An account with that email already exists.",
   "auth/weak-password": "Please choose a stronger password (at least 6 characters).",
+  "auth/operation-not-allowed": "Email-link sign-in isn't turned on for this project yet. In the Firebase Console, go to Authentication → Sign-in method → Email/Password, then enable \"Email link (passwordless sign-in)\".",
 };
 
 export function authErrorMessage(error: unknown): string {

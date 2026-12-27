@@ -133,6 +133,31 @@ service cloud.firestore {
       allow update, delete: if isSignedIn();
     }
 
+    // Testimonials: public read (powers the home page "In Their Own Words"
+    // and the Corporate Training "What Our Clients Say" carousels), writes
+    // restricted to signed-in admins (src/app/admin/testimonials).
+    match /testimonials/{testimonialId} {
+      allow read: if true;
+      allow create: if isSignedIn()
+        && request.resource.data.name is string
+        && request.resource.data.quote is string
+        && request.resource.data.audience in ["graduate", "client"]
+        && request.resource.data.status in ["draft", "published"];
+      allow update, delete: if isSignedIn();
+    }
+
+    // Graduate stories: public read (powers the Careers page "Graduate
+    // Stories" section), writes restricted to signed-in admins
+    // (src/app/admin/testimonials).
+    match /graduateStories/{storyId} {
+      allow read: if true;
+      allow create: if isSignedIn()
+        && request.resource.data.name is string
+        && request.resource.data.message is string
+        && request.resource.data.status in ["draft", "published"];
+      allow update, delete: if isSignedIn();
+    }
+
     // Talent pool (src/app/admin/talent-pool): approved CV registrations and
     // manually recorded graduates, kept so staff can match them to job and
     // hire requests. Internal only — visitors never read or write this.

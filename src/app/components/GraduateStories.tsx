@@ -1,36 +1,24 @@
 "use client";
 
-import { useRef } from "react";
-import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
+import { collection, getDocs, query, where } from "firebase/firestore";
+import { db } from "../../lib/firebase";
+import { toDriveEmbedUrl } from "../../lib/drive";
 import Reveal from "./Reveal";
 
-type Story = {
+type Audience = "graduate" | "client";
+
+type Testimonial = {
+  id: string;
   name: string;
   role: string;
   quote: string;
-  image: string;
+  photo: { url: string; alt: string };
+  audience: Audience;
+  status: "draft" | "published";
+  consentConfirmed: boolean;
+  order: number;
 };
-
-const stories: Story[] = [
-  {
-    name: "Jean Mugisha",
-    role: "Welding Graduate, Class of 2025",
-    quote: "The hands-on workshops gave me the confidence to walk onto a job site and work safely from day one.",
-    image: "/assets/about.png",
-  },
-  {
-    name: "Alice Uwase",
-    role: "Masonry Graduate, Class of 2025",
-    quote: "NS-VTC didn't just teach me a trade they helped me register my CV and connect with my first employer.",
-    image: "/assets/about1.png",
-  },
-  {
-    name: "Patrick Nshimiyimana",
-    role: "Site Manager, Sample Construction Co.",
-    quote: "NS-VTC graduates arrive job-ready they understand site safety and work independently from day one.",
-    image: "/assets/about2.png",
-  },
-];
 
 const cardColors = ["bg-[#F3EDFB]", "bg-[#FDEAEA]", "bg-[#EAF7F1]"];
 
@@ -43,15 +31,28 @@ const ghostPaths = [
 type Props = {
   title?: string;
   description?: string;
+  audience?: Audience;
 };
 
 export default function GraduateStories({
   title = "In Their Own Words",
   description = "Real experiences from graduates and the employers who train, hire and work with them.",
+  audience = "graduate",
 }: Props) {
   const scrollerRef = useRef<HTMLDivElement>(null);
+  const [stories, setStories] = useState<Testimonial[] | null>(null);
 
-  if (stories.length === 0) return null;
+  useEffect(() => {
+    getDocs(query(collection(db, "testimonials"), where("status", "==", "published"), where("audience", "==", audience)))
+      .then((snap) => {
+        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() } as Testimonial));
+        list.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+        setStories(list);
+      })
+      .catch(() => setStories([]));
+  }, [audience]);
+
+  if (stories !== null && stories.length === 0) return null;
 
   const scrollByTile = (direction: 1 | -1) => {
     const el = scrollerRef.current;
@@ -99,22 +100,25 @@ export default function GraduateStories({
           className="mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-2 [&::-webkit-scrollbar]:hidden"
           style={{ scrollbarWidth: "none" }}
         >
-          {stories.flatMap((story, i) => [
+          {stories === null ? (
+            <div className="flex w-full justify-center py-12">
+              <p className="font-body text-sm text-muted">Loading...</p>
+            </div>
+          ) : stories.flatMap((story, i) => [
             <div
-              key={`${story.name}-image`}
+              key={`${story.id}-image`}
               data-tile
               className="relative h-80 w-[75%] shrink-0 snap-start overflow-hidden rounded-card sm:h-96 sm:w-[calc((100%-48px)/4)]"
             >
-              <Image
-                src={story.image}
-                alt={story.name}
-                fill
-                sizes="(max-width: 640px) 75vw, 23vw"
-                className="object-cover"
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={toDriveEmbedUrl(story.photo.url)}
+                alt={story.photo.alt || story.name}
+                className="h-full w-full object-cover"
               />
             </div>,
             <div
-              key={`${story.name}-card`}
+              key={`${story.id}-card`}
               data-tile
               className={`relative flex h-80 w-[75%] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-card p-4 sm:h-96 sm:w-[calc((100%-48px)/4)] ${cardColors[i % cardColors.length]}`}
             >

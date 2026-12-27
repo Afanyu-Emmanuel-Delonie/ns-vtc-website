@@ -256,7 +256,7 @@ export default function CorporateTrainingClient() {
         </Reveal>
       </section>
 
-      <GraduateStories title="What Our Clients Say" />
+      <GraduateStories title="What Our Clients Say" audience="client" />
 
       <RequestForm />
     </main>

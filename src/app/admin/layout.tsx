@@ -71,55 +71,68 @@ const nav = [
     ),
   },
   {
-    href: "/admin/blog",
-    label: "Blog",
+    href: "/admin/testimonials",
+    label: "Testimonials",
     icon: (
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M8 3h6l4 4v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" />
-        <path d="M14 3v4h4M8.5 12h7M8.5 15h4.5" />
-      </svg>
-    ),
-  },
-  {
-    href: "/admin/media",
-    label: "Media",
-    icon: (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="3" width="18" height="18" rx="2" />
-        <circle cx="8.5" cy="8.5" r="1.5" />
-        <path d="m21 15-5-5L5 21" />
-      </svg>
-    ),
-  },
-  {
-    href: "/admin/gallery",
-    label: "Gallery",
-    icon: (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="3" width="7" height="7" rx="1" />
-        <rect x="14" y="3" width="7" height="7" rx="1" />
-        <rect x="3" y="14" width="7" height="7" rx="1" />
-        <rect x="14" y="14" width="7" height="7" rx="1" />
-      </svg>
-    ),
-  },
-  {
-    href: "/admin/users",
-    label: "Users",
-    icon: (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="12" cy="8" r="4" />
-        <path d="M4 21c0-4 3.5-6 8-6s8 2 8 6" />
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z" />
       </svg>
     ),
   },
 ];
+
+const moreGroup = {
+  label: "More",
+  icon: (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="5" r="1.3" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="19" r="1.3" fill="currentColor" stroke="none" />
+    </svg>
+  ),
+  children: [
+    {
+      href: "/admin/blog",
+      label: "Blog",
+      icon: (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M8 3h6l4 4v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" />
+          <path d="M14 3v4h4M8.5 12h7M8.5 15h4.5" />
+        </svg>
+      ),
+    },
+    {
+      href: "/admin/gallery",
+      label: "Gallery",
+      icon: (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1" />
+          <rect x="14" y="3" width="7" height="7" rx="1" />
+          <rect x="3" y="14" width="7" height="7" rx="1" />
+          <rect x="14" y="14" width="7" height="7" rx="1" />
+        </svg>
+      ),
+    },
+    {
+      href: "/admin/users",
+      label: "Users",
+      icon: (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 21c0-4 3.5-6 8-6s8 2 8 6" />
+        </svg>
+      ),
+    },
+  ],
+};
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = useAuthGuard();
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const moreActive = moreGroup.children.some((c) => pathname.startsWith(c.href));
+  const [moreOpen, setMoreOpen] = useState(moreActive);
 
   if (!user) {
     return (
@@ -198,6 +211,41 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               </Link>
             );
           })}
+
+          <button
+            onClick={() => setMoreOpen((o) => !o)}
+            className={`flex items-center justify-between gap-2.5 rounded-card px-3 py-2 font-body text-sm font-medium transition-colors ${
+              moreActive ? "bg-white/15 text-white" : "text-white/60 hover:bg-white/10 hover:text-white"
+            }`}
+          >
+            <span className="flex items-center gap-2.5">
+              {moreGroup.icon}
+              {moreGroup.label}
+            </span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`transition-transform ${moreOpen ? "rotate-180" : ""}`}>
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+          {moreOpen && (
+            <div className="ml-3 flex flex-col gap-1 border-l border-white/10 pl-3">
+              {moreGroup.children.map((item) => {
+                const active = pathname.startsWith(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={`flex items-center gap-2.5 rounded-card px-3 py-2 font-body text-sm font-medium transition-colors ${
+                      active ? "bg-white/15 text-white" : "text-white/60 hover:bg-white/10 hover:text-white"
+                    }`}
+                  >
+                    {item.icon}
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </div>
+          )}
         </nav>
 
         <div className="border-t border-white/10 p-3">

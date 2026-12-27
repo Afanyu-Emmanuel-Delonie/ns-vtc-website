@@ -35,6 +35,23 @@ type FormState = {
 const GALLERY_DRIVE_FOLDER = "Gallery";
 const CATEGORIES: Category[] = ["Workshop", "Practice Site", "Safety Training", "Graduation", "Event"];
 
+// The photos this gallery originally showed (src/app/components/TrainingGallery.tsx,
+// before it switched to reading from Firestore) — offered as a one-time import so
+// the section isn't empty while staff add real photos through this page.
+const SITE_PHOTOS: { id: string; url: string; alt: string; category: Category; date: string }[] = [
+  { id: "welding", url: "/assets/courses/welding.png", alt: "Trainees practising welding in the workshop", category: "Workshop", date: "2026-11-10" },
+  { id: "masonry", url: "/assets/courses/masonry.jpeg", alt: "Masonry trainees at work on the practice site", category: "Practice Site", date: "2026-11-12" },
+  { id: "scaffolding", url: "/assets/courses/scaffolding.jpeg", alt: "Trainees training on scaffolding assembly", category: "Safety Training", date: "2026-11-14" },
+  { id: "steel-fixing", url: "/assets/courses/steel-fixing.jpeg", alt: "Steel fixing trainees tying reinforcement bars", category: "Workshop", date: "2026-11-16" },
+  { id: "carpentry", url: "/assets/courses/capentry.png", alt: "Carpentry trainees shaping timber in the workshop", category: "Workshop", date: "2026-11-18" },
+  { id: "painting", url: "/assets/courses/painting.png", alt: "Painting trainees applying finishing coats", category: "Workshop", date: "2026-11-20" },
+  { id: "tailoring", url: "/assets/courses/tailoring.jpg", alt: "Tailoring trainees working at sewing machines", category: "Workshop", date: "2026-11-22" },
+  { id: "hse", url: "/assets/courses/hse.jpeg", alt: "HSE trainees during a safety training session", category: "Safety Training", date: "2026-11-24" },
+  { id: "about", url: "/assets/about.png", alt: "NS-VTC practical training session", category: "Workshop", date: "2026-11-26" },
+  { id: "about1", url: "/assets/about1.png", alt: "NS-VTC trainees in workshop", category: "Workshop", date: "2026-11-28" },
+  { id: "about2", url: "/assets/about2.png", alt: "NS-VTC campus and facilities", category: "Event", date: "2026-11-30" },
+];
+
 const empty: FormState = {
   url: "", alt: "", caption: "", category: "Workshop", date: new Date().toISOString().slice(0, 10), status: "draft",
 };
@@ -50,6 +67,8 @@ export default function GalleryAdminPage() {
   const [form, setForm] = useState<FormState>(empty);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
+  const [importError, setImportError] = useState<string | null>(null);
 
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -167,6 +186,26 @@ export default function GalleryAdminPage() {
     if (!confirm("Permanently delete this photo from the gallery? This cannot be undone.")) return;
     await deleteDoc(doc(db, "gallery", id));
     load();
+  }
+
+  async function handleImport() {
+    setImporting(true);
+    setImportError(null);
+    try {
+      const existingIds = new Set(photos.map((p) => p.id));
+      const toImport = SITE_PHOTOS.filter((p) => !existingIds.has(p.id));
+      for (const p of toImport) {
+        await setDoc(doc(db, "gallery", p.id), {
+          url: p.url, alt: p.alt, caption: "", category: p.category, date: p.date,
+          status: "published", createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+        });
+      }
+      load();
+    } catch {
+      setImportError("Couldn't import the site's existing photos. Please try again.");
+    } finally {
+      setImporting(false);
+    }
   }
 
   async function toggleStatus(p: Photo) {
@@ -310,10 +349,20 @@ export default function GalleryAdminPage() {
           <h1 className="font-heading text-2xl font-extrabold text-ink">Gallery</h1>
           <p className="mt-1 font-body text-sm text-muted">Manage the training photos shown on the public site.</p>
         </div>
-        <button onClick={openAdd} className="rounded-control bg-navy px-4 py-2 font-body text-sm font-semibold text-white transition-opacity hover:opacity-80">
-          + Add Photo
-        </button>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={handleImport}
+            disabled={importing}
+            className="rounded-control border border-border px-4 py-2 font-body text-sm font-semibold text-ink hover:bg-surface disabled:opacity-50"
+          >
+            {importing ? "Importing..." : "Import From Site"}
+          </button>
+          <button onClick={openAdd} className="rounded-control bg-navy px-4 py-2 font-body text-sm font-semibold text-white transition-opacity hover:opacity-80">
+            + Add Photo
+          </button>
+        </div>
       </div>
+      {importError && <p className="font-body text-sm text-red-600">{importError}</p>}
 
       <div className="flex flex-wrap items-center gap-3">
         <input
@@ -342,7 +391,7 @@ export default function GalleryAdminPage() {
         <EmptyState icon={<EmptyDocumentsIcon />} title="Couldn't load the gallery" description={loadError} />
       ) : filtered.length === 0 ? (
         photos.length === 0 ? (
-          <EmptyState icon={<EmptyDocumentsIcon />} title="No photos yet" description="Add your first training photo to show it on the public site." />
+          <EmptyState icon={<EmptyDocumentsIcon />} title="No photos yet" description="Add your first training photo, or use Import From Site above to bring in the photos already on the public site." />
         ) : (
           <EmptyState icon={<EmptySearchIcon />} title="No matches" description="Try a different search or filter." />
         )

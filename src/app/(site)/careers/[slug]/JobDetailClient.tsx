@@ -11,8 +11,27 @@ import Reveal from "../../../components/Reveal";
 import RevealGroup from "../../../components/RevealGroup";
 import RevealItem from "../../../components/RevealItem";
 import { openingKindColors, CONTACT } from "../../../constants";
-import { sampleOpenings, type Opening } from "../sampleOpenings";
 import { slugFromPathname } from "../../../../lib/urlSlug";
+
+type Opening = {
+  id: string;
+  kind: "Job" | "Internship";
+  title: string;
+  employer: string;
+  location: string;
+  workType: string;
+  length: string;
+  startDate: string;
+  pay: string;
+  peopleNeeded: string;
+  closingDate: string;
+  aboutWork: string;
+  whatYouWillDo: string[];
+  whatYouNeed: string[];
+  goodToHave: string[];
+  whatsOffered: string[];
+  archived: boolean;
+};
 
 function formatDate(iso: string) {
   if (!iso) return "";
@@ -34,17 +53,9 @@ export default function JobDetailClient() {
   const [others, setOthers] = useState<Opening[]>([]);
 
   useEffect(() => {
-    // TEMP: fall back to static sample openings while the real backend has
-    // none to show, so the design can be reviewed. Remove once real data flows in.
     async function load() {
       const snap = await getDoc(doc(db, "jobs", slug));
       if (!snap.exists()) {
-        const sample = sampleOpenings.find((o) => o.id === slug);
-        if (sample) {
-          setOpening(sample);
-          setOthers(sampleOpenings.filter((o) => o.id !== slug));
-          return;
-        }
         setOpening(null);
         return;
       }
@@ -56,7 +67,7 @@ export default function JobDetailClient() {
       document.title = `${o.title} | NS-VTC`;
       const othersSnap = await getDocs(query(collection(db, "jobs"), where("archived", "==", false)));
       const realOthers = othersSnap.docs.map((d) => ({ id: d.id, ...d.data() } as Opening)).filter((x) => x.id !== o.id);
-      setOthers(realOthers.length > 0 ? realOthers : sampleOpenings.filter((s) => s.id !== o.id));
+      setOthers(realOthers);
     }
     load();
   }, [slug]);
